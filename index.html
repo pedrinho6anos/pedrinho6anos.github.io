@@ -12,11 +12,12 @@
 <meta property="og:description" content="Este convite é seu. Abra e confirme sua presença.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://pedrinho6anos.github.io/assets/previa.jpg">
-<link rel="stylesheet" href="assets/convite.css?v=1">
+<link rel="stylesheet" href="assets/convite.css?v=2">
 </head>
 <body>
 <div class="faixa-teste" id="teste" hidden>Modo teste: as confirmações ainda não são salvas</div>
 <canvas id="arte" aria-hidden="true"></canvas>
+<canvas id="bichos" aria-hidden="true"></canvas>
 
 <button class="som" id="som" type="button">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ligado" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mudo" d="m16 9.5 5 5m0-5-5 5"/></svg>
@@ -96,6 +97,7 @@
 <script src="assets/api.js?v=1"></script>
 <script src="assets/som.js?v=1"></script>
 <script src="assets/arte.js?v=1"></script>
+<script src="assets/bichos.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 $("teste").hidden = !API.teste;
