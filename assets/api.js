@@ -84,5 +84,10 @@
     return fim();
   }
 
-  window.API = { teste: TESTE, exemplo: EXEMPLO, chamar: (acao, dados = {}) => (TESTE ? falso : real)(acao, dados) };
+  window.API = { teste: TESTE, exemplo: EXEMPLO, chamar: async (acao, dados = {}) => {
+    if (TESTE) return falso(acao, dados);
+    const r = await real(acao, dados);
+    // Repetir estes pedidos não duplica nada, então vale uma segunda tentativa.
+    return r.erro === "rede" && ["convite", "confirmar", "estado"].includes(acao) ? real(acao, dados) : r;
+  } };
 })();

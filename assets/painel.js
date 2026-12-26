@@ -12,7 +12,7 @@ const ERROS = {
   sem_senha: "A senha ainda não foi criada. Abra a página de novo.",
   ja_tem: "A senha já foi criada. Abra a página de novo e entre com ela.",
   curta: "Use 8 letras ou números, no mínimo.",
-  rede: "Sem internet agora. Tente de novo."
+  get rede() { return navigator.onLine === false ? "Sem internet agora. Tente de novo." : "O Google está demorando. Tente de novo em um minuto."; }
 };
 let tAviso;
 function avisar(t) {
@@ -35,10 +35,28 @@ async function pedir(acao, d = {}, quieto) {
 
 /* ---------- Entrar ---------- */
 function falha(t) { $("erro").textContent = t; $("erro").hidden = !t; }
-function sair(msg) { guardar(null); dados = []; if ($("folha").open) $("folha").close(); $("painel").hidden = true; $("entrada").hidden = false; falha(msg || ""); }
+function sair(msg) { guardar(null); dados = []; carregou = false; clearTimeout(tVolta); $("atraso").hidden = true; try { localStorage.removeItem(LISTA); } catch (_) {} if ($("folha").open) $("folha").close(); $("painel").hidden = true; $("entrada").hidden = false; falha(msg || ""); }
+// O painel não espera a planilha: abre com a última lista salva neste aparelho e se atualiza sozinho.
+const LISTA = CHAVE + "-lista";
+let carregou = false, tVolta;
+function guardarLista() { try { localStorage.setItem(LISTA, JSON.stringify(dados)); } catch (_) {} }
+function lerLista() { try { const l = JSON.parse(localStorage.getItem(LISTA)); return Array.isArray(l) ? l : null; } catch (_) { return null; } }
+async function buscarLista() {
+  clearTimeout(tVolta);
+  const r = await pedir("listar", {}, true);
+  if (!token) return; // a senha venceu: já voltou para a entrada
+  if (r && !carregou) { carregou = true; dados = r.convidados; desenhar(); }
+  $("atraso").hidden = !!r;
+  if (!r) {
+    $("atraso").textContent = navigator.onLine === false ? "Sem internet agora." : "O Google está demorando.";
+    $("atraso").textContent += lerLista() ? " Esta é a última lista salva neste aparelho. Ela se atualiza sozinha." : " A lista aparece aqui assim que ele responder.";
+    tVolta = setTimeout(buscarLista, 8000);
+  }
+}
 async function abrir() {
-  if (!await pedir("listar")) return false;
+  dados = lerLista() || [];
   $("entrada").hidden = true; $("painel").hidden = false;
+  desenhar(); buscarLista();
   return true;
 }
 $("ver").onchange = () => $("senha").type = $("ver").checked ? "text" : "password";
@@ -95,6 +113,7 @@ const selo = c => {
 };
 
 function desenhar() {
+  if (carregou) guardarLista();
   $("placar").replaceChildren(...Object.entries(GRUPOS).map(([k, [rotulo, cor]]) => {
     const b = el("button", { type: "button", className: cor, onclick: () => { filtro = filtro === k ? "todos" : k; desenhar(); } },
       el("strong", { textContent: contar(k) }), rotulo);
@@ -123,7 +142,7 @@ function desenhar() {
       el("span", { className: "nome", textContent: c.nome }, familiaDe(c)), el("span", { className: "selo " + cor, textContent: t })));
   }));
   $("vazio").hidden = itens.length > 0;
-  $("vazio").textContent = !dados.length ? "Ninguém na lista ainda. Toque em “Convidar alguém” para começar." : q ? "Não achei esse nome." : "Ninguém aqui por enquanto.";
+  $("vazio").textContent = !dados.length && !carregou ? "Buscando a lista…" : !dados.length ? "Ninguém na lista ainda. Toque em “Convidar alguém” para começar." : q ? "Não achei esse nome." : "Ninguém aqui por enquanto.";
 }
 function familiaDe(c) {
   const ps = pessoasDe(c);
@@ -199,7 +218,7 @@ ${prazo} O Pedro vai amar! 💛`;
   const ps = pessoasDe(c).filter(p => p.status === "pendente"), varios = ps.length > 1;
   return `Ei, ${chamar(ps)}! 🌊
 
-O cardume do Pedro está quase completo, só falta ${varios ? "vocês" : "você"}! 🐠
+O cardume do Pedro está quase completo, só ${varios ? "faltam vocês" : "falta você"}! 🐠
 O *aniversário de 6 anos do Pedro* é dia 11/01, às 19h30.
 
 👇 É rapidinho, toca aqui e me diz ${varios ? "quem vem mergulhar" : "se vem mergulhar"} com a gente:
@@ -215,7 +234,7 @@ Av. Bernardino de Campos, 79, Santos.
 🚗 *Ir de Waze:* ${BASE}waze
 🚕 *Ir de Uber:* ${BASE}uber
 🗺️ *Google Maps:* ${BASE}mapa`;
-const lembrete = c => `Ei, ${chamar(pessoasDe(c).filter(p => p.status === "sim"))}! 🌊\n\nTudo pronto para o mergulho: é ${quando()} o *aniversário de 6 anos do Pedro*, às 19h30! 🐠🎉\n\n${comoChegar}\n\nAté lá! 💛`;
+const lembrete = c => `Ei, ${chamar(pessoasDe(c).filter(p => p.status === "sim"))}! 🌊\n\nTudo pronto para o mergulho: é ${quando()} o *aniversário de 6 anos do Pedro*, às 19h30! 🐠🎉\n\n${daEscola(c) ? "🎟️ Lembrando: o convite vale para *a criança e 1 acompanhante*.\n\n" : ""}${comoChegar}\n\nAté lá! 💛`;
 
 function botaoZap(c, texto, cor, depois, tipo) {
   const celular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && self === top;

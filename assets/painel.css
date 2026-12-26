@@ -101,3 +101,4 @@ dialog[open] { animation: subir .22s cubic-bezier(.2, .8, .2, 1); }
   position: fixed; left: 50%; top: calc(1rem + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 9; width: max-content; max-width: calc(100vw - 2rem);
   background: #fff; color: #000; font-weight: 800; padding: .9rem 1.3rem; border-radius: 1.1rem; margin: 0; border: 0; inset-block-end: auto;
 }
+.atraso { border: 2px solid var(--amarelo); border-radius: 1.1rem; padding: .8rem 1rem; font-weight: 700; line-height: 1.35; }
