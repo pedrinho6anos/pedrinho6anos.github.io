@@ -91,7 +91,7 @@ dialog[open] { animation: subir .22s cubic-bezier(.2, .8, .2, 1); }
 .revisar .mais-um { justify-self: start; min-height: 3rem; border: 0; background: none; color: var(--verde); font-weight: 800; font-size: 1.1rem; }
 .folha p.falta { color: var(--amarelo); font-weight: 800; }
 .preso { position: sticky; bottom: 0; padding: .8rem 0; margin-bottom: -.8rem; background: #08304a; }
-.tipos { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: .5rem; }
+.tipos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .tipos .opcao { padding: .5rem .3rem; font-size: 1.05rem; }
 .folha p.previa { color: var(--verde); font-weight: 800; }
 .folha .erro { color: #ff9ab0; }

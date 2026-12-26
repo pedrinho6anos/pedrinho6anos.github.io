@@ -66,6 +66,7 @@ a { color: inherit; }
 .respostas { display: grid; grid-template-columns: 1.5fr 1fr; gap: .8rem; }
 .respostas.tres { grid-template-columns: 1fr 1fr; }
 .respostas.tres :first-child { grid-column: 1 / -1; }
+.regra { background: #dff3f2; border-radius: .9rem; padding: .6rem .8rem; line-height: 1.35; }
 .prazo, #estado-texto { color: var(--suave); }
 .prazo strong { color: var(--tinta); font-weight: 900; }
 .erro { color: #b3261e; font-weight: 900; }

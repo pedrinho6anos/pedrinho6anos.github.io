@@ -63,7 +63,12 @@ API.chamar("estado").then(r => {
 /* ---------- Tela principal ---------- */
 // Um convite pode ter até nove pessoas: o convidado e oito que vão junto. O placar conta pessoas.
 const JUNTO = ["pai", "mae", "p3", "p4", "p5", "p6", "p7", "p8"]; // nomes das colunas na planilha
-const chamar = ps => ps.length > 2 ? ps[0].nome + " e família" : juntar(ps.map(p => p.nome));
+// Convite da escola: a criança e um acompanhante, sem nome. Quem é chamado no convite é só a criança.
+const ACOMP = "Acompanhante";
+const daEscola = c => c.pai === ACOMP;
+const chamados = ps => { const r = ps.filter(p => p.nome !== ACOMP); return r.length ? r : ps; };
+const chamar = todos => chamarPor(chamados(todos));
+const chamarPor = ps => ps.length > 2 ? ps[0].nome + " e família" : juntar(ps.map(p => p.nome));
 const pessoasDe = c => [["eu", "nome", "status"], ...JUNTO.map(q => [q, q, q + "Status"])].filter(p => c[p[1]]).map(([quem, n, campo]) => ({ quem, nome: c[n], campo, status: c[campo] || "pendente" }));
 const tem = (c, status) => pessoasDe(c).some(p => p.status === status);
 const contar = status => dados.reduce((n, c) => n + pessoasDe(c).filter(p => !status || p.status === status).length, 0);
@@ -149,7 +154,22 @@ try { BASE = new URL("./", location.href).href; } catch (_) {}
 if (!BASE.startsWith("http")) BASE = "https://pedrinho6anos.github.io/";
 const linkDe = c => BASE + "#" + c.id;
 const mensagem = c => {
-  const ps = pessoasDe(c), varios = ps.length > 1;
+  if (daEscola(c)) return `Oi! 👋 Este convite é para *${c.nome}* 🎈
+
+O *Pedro* vai fazer 6 anos e quer comemorar com a turma da escola! 🎉
+
+📅 Dia 11/01, segunda-feira
+⏰ Às 19h30
+📍 Buffet Tendetudu Festas 2, Santos
+
+🎟️ O convite vale para *a criança e 1 acompanhante*.
+✅ Confirme até 05/01
+
+👇 Toca no link para abrir o convite e confirmar:
+${linkDe(c)}
+
+📲 Salva meu número aí, porque o lembrete da festa sai por aqui.`;
+  const ps = pessoasDe(c), varios = chamados(ps).length > 1;
   return `Ei, ${chamar(ps)}! 🎈
 
 Tem um convite só pra ${varios ? "vocês" : "você"}: *aniversário de 6 anos do Pedro* 🎉
@@ -165,8 +185,17 @@ ${linkDe(c)}
 📲 Salva meu número aí, porque o lembrete da festa sai por aqui.`;
 };
 const cobranca = c => {
-  const ps = pessoasDe(c).filter(p => p.status === "pendente"), varios = ps.length > 1;
+  const ps = pessoasDe(c).filter(p => p.status === "pendente"), varios = chamados(ps).length > 1;
   const noPrazo = Date.now() < new Date("2027-01-06T00:00-03:00");
+  if (daEscola(c)) return `Oi! 👋 Passando para saber se *${c.nome}* vai ao *aniversário de 6 anos do Pedro* 🎈
+
+📅 Dia 11/01, às 19h30, no Buffet Tendetudu Festas 2.
+🎟️ O convite vale para *a criança e 1 acompanhante*.
+
+👇 É rapidinho, toca aqui e confirma:
+${linkDe(c)}
+
+${noPrazo ? "⏳ Estou fechando a lista dia 05/01." : "⏳ Estou fechando a lista, me responde hoje?"} O Pedro vai amar! 💛`;
   return `Ei, ${chamar(ps)}! 👀
 
 ${varios ? "Vocês vão" : "Vai"} perder esse festão? 🎉
@@ -209,9 +238,10 @@ function botaoZap(c, texto, cor, depois, tipo) {
 $("novo").onclick = () => { tipoNovo = "um"; telaNovo(); };
 let tipoNovo = "um";
 function telaNovo() {
-  const TIPOS = { um: ["Uma pessoa", 1], casal: ["Casal", 2], familia: ["Família", 3] };
+  const TIPOS = { um: ["Uma pessoa", 1], casal: ["Casal", 2], familia: ["Família", 3], escola: ["Da escola", 1] };
   const escolha = el("div", { className: "tipos", role: "group", ariaLabel: "Tipo de convite" }), caixa = el("div", { style: "display:grid;gap:.6rem" });
   const previa = el("p", { className: "previa" }), campos = [];
+  const regra = el("p", { textContent: "Vale para a criança e 1 acompanhante. Use nome e sobrenome." });
   const mais = opcao("Adicionar mais uma pessoa", () => { abrirCampo().focus(); });
   const b = el("button", { type: "submit", className: "grande verde", textContent: "Criar convite" });
   const agenda = opcao("Escolher nos meus contatos", contatos);
@@ -222,7 +252,7 @@ function telaNovo() {
     previa.hidden = nomes.length < 2;
   };
   const abrirCampo = valor => {
-    const n = campos.length, rotulo = tipoNovo === "um" ? "Nome da pessoa" : n === 0 ? "Primeiro nome no convite" : tipoNovo === "casal" ? "Nome do par" : "Mais alguém da família";
+    const n = campos.length, rotulo = tipoNovo === "escola" ? "Nome da criança" : tipoNovo === "um" ? "Nome da pessoa" : n === 0 ? "Primeiro nome no convite" : tipoNovo === "casal" ? "Nome do par" : "Mais alguém da família";
     const x = el("input", { className: "campo", value: valor || "", placeholder: rotulo, ariaLabel: rotulo, autocomplete: "off", autocapitalize: "words", maxLength: 80, enterKeyHint: "done", oninput: pintar });
     campos.push(x); caixa.append(x); mais.hidden = tipoNovo !== "familia" || campos.length > JUNTO.length; return x;
   };
@@ -234,13 +264,14 @@ function telaNovo() {
     escolha.replaceChildren(...Object.entries(TIPOS).map(([k, [rotulo]]) => {
       const t = opcao(rotulo, () => { tipoNovo = k; montar(); }, "verde"); t.setAttribute("aria-pressed", k === tipoNovo); return t;
     }));
-    agenda.hidden = tipoNovo !== "um"; pintar();
+    agenda.hidden = tipoNovo !== "um"; regra.hidden = tipoNovo !== "escola"; pintar();
   };
-  const f = el("form", {}, caixa, mais, previa, b);
+  const f = el("form", {}, caixa, regra, mais, previa, b);
   f.onsubmit = async e => {
     e.preventDefault();
     const nomes = campos.map(limpo).filter(Boolean);
     if (!nomes.length) { avisar("Escreva o nome da pessoa"); campos[0].focus(); return; }
+    if (tipoNovo === "escola") nomes.push(ACOMP);
     if (tipoNovo !== "um" && nomes.length < 2) { avisar(tipoNovo === "casal" ? "Escreva os dois nomes" : "Escreva quem é da família"); campos.find(x => !limpo(x)).focus(); return; }
     b.disabled = true; b.textContent = "Criando…";
     const r = await pedir("importar", { pessoas: [{ nome: nomes[0], telefone: "", junto: nomes.slice(1) }] });
@@ -380,10 +411,13 @@ async function adicionar(pessoas, botao) {
 function telaLista() {
   const t = el("textarea", { className: "campo", placeholder: "Ana Souza\nPedro Lima" });
   t.setAttribute("aria-label", "Nomes, um por linha");
-  const b = grande("Adicionar", "verde", () => adicionar(separar(t.value), b));
+  let escola = false;
+  const b = grande("Adicionar", "verde", () => adicionar(separar(t.value).map(p => escola ? { ...p, junto: [ACOMP] } : p), b));
+  const marca = el("button", { type: "button", className: "quem-vai verde", textContent: "É a lista da escola: cada criança com 1 acompanhante", onclick: () => { escola = !escola; marca.setAttribute("aria-pressed", escola); t.oninput(); } });
+  marca.setAttribute("aria-pressed", false);
   b.disabled = true;
-  t.oninput = () => { const n = separar(t.value).length; b.disabled = !n; b.textContent = n ? `Adicionar ${n} ${n === 1 ? "pessoa" : "pessoas"}` : "Adicionar"; };
-  folha("", el("h2", { textContent: "Cole a lista aqui" }), el("p", { textContent: "Um nome em cada linha. Telefone e quem vai junto são opcionais: Ana Souza; 13 99999-0000; com Carlos; com Marta" }), t, b);
+  t.oninput = () => { const n = separar(t.value).length; b.disabled = !n; b.textContent = n ? `Adicionar ${n} ${escola ? (n === 1 ? "criança" : "crianças") : n === 1 ? "pessoa" : "pessoas"}` : "Adicionar"; };
+  folha("", el("h2", { textContent: "Cole a lista aqui" }), el("p", { textContent: "Um nome em cada linha. Telefone e quem vai junto são opcionais: Ana Souza; 13 99999-0000; com Carlos; com Marta" }), t, marca, b);
 }
 
 // Aceita o número do jeito que estiver salvo no celular. Sem DDD, usa o 13 (Baixada Santista).
