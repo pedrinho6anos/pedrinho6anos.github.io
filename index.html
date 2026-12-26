@@ -12,7 +12,7 @@
 <meta property="og:description" content="Este convite é seu. Abra e confirme sua presença.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://pedrinho6anos.github.io/assets/previa.jpg">
-<link rel="stylesheet" href="assets/convite.css?v=2">
+<link rel="stylesheet" href="assets/convite.css?v=3">
 </head>
 <body>
 <div class="faixa-teste" id="teste" hidden>Modo teste: as confirmações ainda não são salvas</div>
@@ -72,6 +72,7 @@
         <h2><span id="quem" style="display:block"></span><span id="pergunta">você vai?</span></h2>
         <p class="prazo">Confirme até <strong>05/01</strong></p>
         <p class="erro" id="erro" role="alert" hidden></p>
+        <p class="regra" id="regra" hidden>Este convite vale para <strong>a criança e 1 acompanhante</strong>.</p>
         <div class="respostas" id="respostas">
           <button class="botao cheio verde" type="submit" value="sim" id="r-sim">Vou sim!</button>
           <button class="botao vazado amarelo" type="button" id="r-alguns" hidden>Só alguns</button>
@@ -130,6 +131,8 @@ $("abrir").onclick = () => {
 /* ---------- Convite pessoal: index.html#codigo ---------- */
 const codigo = location.hash.slice(1) || (API.teste ? API.exemplo : "");
 let pessoas = [];
+// Convite da escola: a criança e um acompanhante sem nome.
+const daEscola = () => pessoas.length === 2 && pessoas[1].nome === "Acompanhante";
 const juntar = ns => ns.join(", ").replace(/, ([^,]*)$/, " e $1");
 
 function painel(qual) { for (const id of ["estado", "form", "pronto"]) $(id).hidden = id !== qual; }
@@ -139,7 +142,15 @@ function estado(titulo, texto, denovo) {
   $("de-novo").hidden = !denovo;
   painel("estado");
 }
-function mostrar({ pessoas }) {
+function mostrar({ pessoas: ps }) {
+  pessoas = ps;
+  if (daEscola()) {
+    const vai = ps[0].status === "sim", so = vai && ps[1].status !== "sim";
+    $("p-titulo").textContent = vai ? "Presença confirmada!" : "Resposta enviada";
+    $("p-texto").textContent = vai ? `${ps[0].nome}, esperamos você${so ? "" : " e seu acompanhante"} dia 11/01, às 19h30.`
+      : `${ps[0].nome}, sentiremos sua falta. Se os planos mudarem, é só trocar a resposta.`;
+    return painel("pronto");
+  }
   const vao = pessoas.filter(p => p.status === "sim").map(p => p.nome), nao = pessoas.filter(p => p.status === "nao").map(p => p.nome);
   $("p-titulo").textContent = vao.length ? "Presença confirmada!" : "Resposta enviada";
   $("p-texto").textContent = vao.length
@@ -161,7 +172,12 @@ async function buscar() {
   const chamado = pessoas.length > 2 ? pessoas[0].nome + " e família" : nomes;
   $("oi").textContent = `Ei, ${chamado}!`;
   $("quem").textContent = chamado + ",";
-  if (varios) {
+  if (daEscola()) {
+    $("oi").textContent = `Ei, ${pessoas[0].nome}!`;
+    $("quem").textContent = pessoas[0].nome + ",";
+    $("r-sim").textContent = "Vou com 1 acompanhante!";
+    $("regra").hidden = false;
+  } else if (varios) {
     $("pra").textContent = "Tem um convite só pra vocês";
     $("pergunta").textContent = "vocês vão?";
     $("r-sim").textContent = pessoas.length === 2 ? "Vamos os dois!" : "Vamos todos!";
