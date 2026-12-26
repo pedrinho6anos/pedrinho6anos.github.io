@@ -263,33 +263,43 @@ const TEM_AGENDA = !!(navigator.contacts && navigator.contacts.select);
 async function contatos() {
   if (!TEM_AGENDA) return telaArquivo();
   let cs;
-  try { cs = await navigator.contacts.select(["name", "tel"], { multiple: true }); } catch (_) { return avisar("O celular não abriu os contatos."); }
+  try { cs = await navigator.contacts.select(["name", "tel"], { multiple: true }); } catch (_) { return IPHONE ? telaArquivo() : avisar("O celular não abriu os contatos."); }
   const ps = cs.map(c => ({ nome: capricho((c.name && c.name[0] || "").trim()), telefone: melhorFone(c.tel) })).filter(p => p.nome || p.telefone);
   if (ps.length) telaRevisar(ps);
 }
 
-// iPhone não deixa site abrir os contatos: ela exporta e escolhe o arquivo aqui.
+// iPhone não deixa site abrir os contatos: ele exporta e escolhe o arquivo aqui.
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 function telaArquivo() {
-  const arq = el("input", { type: "file", accept: ".vcf,text/vcard,text/x-vcard", hidden: true });
+  // No iPhone, sem filtro de tipo: com filtro o .vcf pode aparecer apagado em Arquivos.
+  const arq = el("input", { type: "file", hidden: true });
+  if (!IPHONE) arq.accept = ".vcf,text/vcard,text/x-vcard";
+  const b = grande("Escolher o arquivo", "verde", () => arq.click());
   arq.onchange = async () => {
-    const f = arq.files[0]; arq.value = "";
+    const f = arq.files[0];
     if (!f) return;
-    const ps = lerVcf(await f.text());
-    if (!ps.length) return avisar("Não achei contatos nesse arquivo.");
+    b.disabled = true; b.textContent = "Lendo os contatos…";
+    let ps = [];
+    try { const t = await f.text(); await new Promise(r => setTimeout(r, 30)); ps = lerVcf(t); } catch (_) {}
+    arq.value = ""; b.disabled = false; b.textContent = "Escolher o arquivo";
+    if (!ps.length) return avisar("Não achei contatos nesse arquivo. Escolha o que termina em .vcf");
     ps.length > 1 ? telaMarcar(ps) : telaRevisar(ps);
   };
-  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
   folha("", el("h2", { textContent: "Trazer dos contatos" }),
-    iphone ? passos("Abra o app Contatos e toque em Listas", "Segure o dedo na lista e toque em Exportar", "Salve em Arquivos", "Volte aqui e escolha o arquivo")
+    IPHONE ? passos("Abra o app Contatos e toque em Listas, no alto da tela", "Segure o dedo em “Todos os Contatos” e toque em Exportar", "Toque em Salvar em Arquivos e em Salvar", "Volte aqui e toque no botão verde. O arquivo termina em .vcf")
       : passos("Abra os contatos e escolha Exportar", "Salve o arquivo .vcf", "Volte aqui e escolha o arquivo"),
-    grande("Escolher o arquivo", "verde", () => arq.click()), arq, opcao("Voltar", telaNovo));
+    el("p", { textContent: "Você marca só quem vai convidar. O resto da agenda não sai do seu celular." }),
+    b, arq, opcao("Voltar", telaNovo));
 }
 
 function lerVcf(t) {
   const deQP = (v, l) => { if (!/QUOTED-PRINTABLE/i.test(l)) return v; try { return decodeURIComponent(v.replace(/%/g, "%25").replace(/=([0-9A-F]{2})/gi, "%$1")); } catch (_) { return v; } };
   const vistos = new Set();
-  return t.replace(/=\r?\n(?=[^\r\n]*)/g, (m, k) => /QUOTED-PRINTABLE[^\n]*$/i.test(t.slice(0, k).split("\n").pop()) || /=[0-9A-F]{2}$/i.test(t.slice(k - 3, k)) ? "" : m)
-    .replace(/\r?\n[ \t]/g, "").split(/BEGIN:VCARD/i).slice(1).map(v => {
+  // Fotos primeiro: a agenda do iPhone traz todas dentro do arquivo e não servem aqui.
+  t = t.replace(/^(?:item\d+\.)?(?:PHOTO|LOGO|KEY)[^\r\n]*(?:\r?\n[ \t][^\r\n]*)*/gim, "");
+  // Android antigo quebra nomes com "=" no fim da linha.
+  if (/QUOTED-PRINTABLE/i.test(t)) t = t.replace(/^[^\r\n]*QUOTED-PRINTABLE[^\r\n]*?(?:=\r?\n[^\r\n]*?)*$/gim, l => l.replace(/=\r?\n/g, ""));
+  return t.replace(/\r?\n[ \t]/g, "").split(/BEGIN:VCARD/i).slice(1).map(v => {
       const campo = n => { const m = v.match(new RegExp("^(?:item\\d+\\.)?(" + n + "[^:\\r\\n]*):(.*)$", "im")); return m ? deQP(m[2].trim(), m[1]) : ""; };
       const tels = [...v.matchAll(/^(?:item\d+\.)?TEL[^:\r\n]*:(.*)$/gim)].map(m => m[1]);
       return { nome: capricho((campo("FN") || campo("N").split(";").slice(0, 2).reverse().join(" ")).replace(/\\([,;])/g, "$1").trim()), telefone: melhorFone(tels) };
