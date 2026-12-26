@@ -96,7 +96,7 @@
 </main>
 
 <script src="config.js?v=3"></script>
-<script src="assets/api.js?v=1"></script>
+<script src="assets/api.js?v=6"></script>
 <script src="assets/som.js?v=2"></script>
 <script src="assets/arte.js?v=1"></script>
 <script src="assets/bichos.js?v=1"></script>
@@ -160,13 +160,19 @@ function mostrar({ pessoas: ps }) {
   painel("pronto");
 }
 
+let volta;
 async function buscar() {
+  clearTimeout(volta);
   const semLink = () => estado("Confirme pelo seu link", "Cada convidado tem um link só seu. Abra o convite pela mensagem que você recebeu para confirmar.");
   if (!codigo) return semLink();
   estado("Buscando seu convite…");
   const r = await API.chamar("convite", { codigo });
   if (r.erro === "convite") return semLink();
-  if (!r.ok) return estado("Seu convite não carregou", "Confira a internet e tente de novo.", true);
+  if (!r.ok) {
+    estado("Quase lá…", navigator.onLine === false ? "Você está sem internet. Assim que voltar, seu convite aparece aqui." : "O Google está demorando para responder. Continuo tentando sozinho.", true);
+    volta = setTimeout(buscar, 6000);
+    return;
+  }
   pessoas = r.pessoas;
   const nomes = juntar(pessoas.map(p => p.nome)), varios = pessoas.length > 1;
   // Três ou mais: "Ana e família" cabe na capa; os nomes aparecem em "Só alguns".
@@ -216,7 +222,7 @@ $("form").onsubmit = async e => {
   botoes.forEach(b => b.disabled = true); botao.textContent = "Enviando…";
   const r = await API.chamar("confirmar", { codigo, quem });
   botoes.forEach(b => b.disabled = false); botao.textContent = texto;
-  if (!r.ok) return erro("A resposta não foi enviada. Confira a internet e tente de novo.");
+  if (!r.ok) return erro("Ainda não consegui confirmar. O Google está demorando, tente de novo em um minuto.");
   mostrar(r);
   $("pronto").focus({ preventScroll: true });
   if (quem.length) Arte.festa($("pronto"));
