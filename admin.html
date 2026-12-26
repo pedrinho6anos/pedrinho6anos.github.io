@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lista dos 6 anos do Pedro</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04213a">
+<meta name="apple-mobile-web-app-title" content="Lista do Pedro">
+<link rel="icon" href="assets/icone.png">
+<link rel="apple-touch-icon" href="assets/icone.png">
+<link rel="stylesheet" href="assets/style.css?v=1">
+<link rel="stylesheet" href="assets/painel.css?v=1">
+</head>
+<body>
+<div class="faixa-teste" id="teste" hidden>Modo teste. A senha aqui é “teste”.</div>
+
+<main class="entrada" id="entrada">
+  <form id="login">
+    <h1 class="marca">6 anos do Pedro</h1>
+    <label for="senha">Qual é a senha?</label>
+    <input class="campo" id="senha" type="password" autocomplete="current-password" autocapitalize="none" required>
+    <label class="ver"><input type="checkbox" id="ver"> Mostrar a senha</label>
+    <p class="erro" id="erro" role="alert" hidden></p>
+    <button class="grande ciano" type="submit">Entrar</button>
+  </form>
+</main>
+
+<main class="painel" id="painel" hidden>
+  <div class="topo">
+    <h1 class="marca">6 anos do Pedro</h1>
+    <button id="mais" type="button" aria-label="Mais opções"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
+  </div>
+  <div class="placar" id="placar" role="group" aria-label="Respostas"></div>
+  <button class="grande ciano" id="lembrar" type="button" hidden></button>
+  <button class="grande ciano" id="cobrar" type="button" hidden></button>
+  <button class="grande amarelo" id="fila" type="button" hidden></button>
+  <section style="display:grid;gap:.6rem">
+    <div class="cabeca"><h2 id="titulo"></h2><button id="todos" type="button" hidden>Ver todos</button></div>
+    <input class="campo" id="busca" type="search" placeholder="Procurar um nome" aria-label="Procurar um nome" autocomplete="off" hidden>
+    <ul class="lista" id="lista"></ul>
+    <p class="vazio" id="vazio" hidden></p>
+  </section>
+  <div class="polegar"><button class="grande verde" id="novo" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Convidar alguém</button></div>
+</main>
+
+<dialog id="folha" aria-label="Convite"><div class="folha" id="conteudo"></div></dialog>
+<div class="aviso" id="aviso" role="status" popover="manual"></div>
+
+<script src="config.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/painel.js?v=1"></script>
+</body>
+</html>

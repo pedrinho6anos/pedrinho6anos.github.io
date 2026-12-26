@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aniversário do Pedro: 6 anos!</title>
+<meta name="description" content="Este convite é seu. Abra e confirme sua presença.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#22b8c9">
+<!-- Prévia no WhatsApp: se usar outro endereço, troque aqui -->
+<meta property="og:title" content="Aniversário do Pedro: 6 anos!">
+<meta property="og:description" content="Este convite é seu. Abra e confirme sua presença.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://pedrinho6anos.github.io/assets/previa.jpg">
+<link rel="stylesheet" href="assets/convite.css?v=1">
+</head>
+<body>
+<div class="faixa-teste" id="teste" hidden>Modo teste: as confirmações ainda não são salvas</div>
+<canvas id="arte" aria-hidden="true"></canvas>
+
+<button class="som" id="som" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ligado" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mudo" d="m16 9.5 5 5m0-5-5 5"/></svg>
+</button>
+<audio id="musica" src="assets/musica.mp3" loop preload="auto"></audio>
+<main class="convite">
+  <header class="capa" id="capa">
+    <h1 class="so-leitor">Aniversário de 6 anos do Pedro</h1>
+    <div class="protegido" id="protegido">
+    <p class="chamada so-capa"><strong id="oi">Ei!</strong> <span id="pra">Tem um convite só pra você</span></p>
+
+    <img class="letreiro" id="letreiro" src="assets/convite.jpg" width="864" height="1152" fetchpriority="high" alt="Você está convidado para o aniversário do Pedro! 6 anos. 11 de janeiro de 2027, às 19h30. Buffet Tendetudu Festas 2, Av. Bernardino de Campos, 79, Santos. Conto com a sua presença!">
+    </div>
+
+    <button class="botao cheio destaque so-capa" id="abrir" type="button">Abrir convite</button>
+  </header>
+
+  <div class="detalhes" id="detalhes" tabindex="-1" hidden>
+    <div class="tubo quando">
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/></svg>
+        <time datetime="2027-01-11T19:30-03:00">Segunda, 11/01</time>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2.5"/></svg>
+        19h30
+      </div>
+    </div>
+
+    <a class="tubo verde onde" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Buffet%20Tendetudu%20Festas%202%2C%20Av.%20Bernardino%20de%20Campos%2C%2079%2C%20Santos&amp;query_place_id=ChIJuytYVYYDzpQRd_a_r4bypDE">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S4.5 14.6 4.5 9.3a7.5 7.5 0 0 1 15 0C19.5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.3" r="2.8"/></svg>
+      <span>
+        <address><strong>Buffet Tendetudu Festas 2</strong><br>Av. Bernardino de Campos, 79, Santos</address>
+        <span class="mapa">Ver no mapa</span>
+      </span>
+    </a>
+
+    <div class="agenda">
+      <a class="botao vazado amarelo" id="ag-google" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Anivers%C3%A1rio%20do%20Pedro%20-%206%20anos&amp;dates=20270111T193000%2F20270111T233000&amp;ctz=America%2FSao_Paulo&amp;location=Buffet%20Tendetudu%20Festas%202%2C%20Av.%20Bernardino%20de%20Campos%2C%2079%2C%20Santos%20-%20SP&amp;details=Festa%20de%206%20anos%20do%20Pedro%2C%20%C3%A0s%2019h30.">Pôr no Google Agenda</a>
+      <a class="botao vazado amarelo" id="ag-ics" href="pedro-6.ics">Pôr em outra agenda</a>
+    </div>
+
+    <p class="espera">Aguardamos você!</p>
+
+    <section class="tubo ciano presenca" aria-label="Confirme sua presença">
+      <div id="estado">
+        <h2 id="t-presenca">Buscando seu convite…</h2>
+        <p id="estado-texto" hidden></p>
+        <button class="botao vazado ciano" id="de-novo" type="button" hidden>Tentar de novo</button>
+      </div>
+      <form id="form" hidden>
+        <h2><span id="quem" style="display:block"></span><span id="pergunta">você vai?</span></h2>
+        <p class="prazo">Confirme até <strong>05/01</strong></p>
+        <p class="erro" id="erro" role="alert" hidden></p>
+        <div class="respostas" id="respostas">
+          <button class="botao cheio verde" type="submit" value="sim" id="r-sim">Vou sim!</button>
+          <button class="botao vazado amarelo" type="button" id="r-alguns" hidden>Só alguns</button>
+          <button class="botao vazado ciano" type="submit" value="nao" id="r-nao">Não vou</button>
+        </div>
+        <div class="alguns" id="alguns" hidden>
+          <p>Toque em quem vai</p>
+          <div id="nomes"></div>
+          <button class="botao cheio verde" type="submit" value="alguns">Confirmar</button>
+          <button class="mais" id="voltar" type="button">Voltar</button>
+        </div>
+      </form>
+      <div class="pronto" id="pronto" tabindex="-1" hidden>
+        <h2 id="p-titulo"></h2>
+        <p id="p-texto"></p>
+        <button class="mais" id="mudar" type="button" style="justify-self:center">Mudar resposta</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="config.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/som.js?v=1"></script>
+<script src="assets/arte.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id);
+$("teste").hidden = !API.teste;
+
+/* ---------- Agenda ----------
+   iPhone e iPad: o .ics abre direto no Calendário, já com alarme de 3 horas.
+   Android: abrir .ics varia de celular para celular, então vai pelo Google Agenda.
+   Computador: mostra os dois. */
+const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const android = /Android/i.test(navigator.userAgent);
+if (iphone || android) {
+  $(iphone ? "ag-google" : "ag-ics").remove();
+  $(iphone ? "ag-ics" : "ag-google").textContent = "Pôr na minha agenda";
+}
+
+/* ---------- Capa ---------- */
+$("abrir").onclick = () => {
+  const sinal = $("letreiro"), antes = sinal.getBoundingClientRect().top;
+  Arte.festa($("abrir"));
+  document.body.classList.add("aberto");
+  $("detalhes").hidden = false;
+  scrollTo(0, 0);
+  const depois = sinal.getBoundingClientRect().top;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    sinal.animate([{ transform: `translateY(${antes - depois}px)` }, { transform: "none" }], { duration: 700, delay: 350, fill: "backwards", easing: "cubic-bezier(.3,0,.1,1)" });
+  Som.tocar();
+  $("detalhes").focus({ preventScroll: true });
+};
+
+/* ---------- Convite pessoal: index.html#codigo ---------- */
+const codigo = location.hash.slice(1) || (API.teste ? API.exemplo : "");
+let pessoas = [];
+const juntar = ns => ns.join(", ").replace(/, ([^,]*)$/, " e $1");
+
+function painel(qual) { for (const id of ["estado", "form", "pronto"]) $(id).hidden = id !== qual; }
+function estado(titulo, texto, denovo) {
+  $("t-presenca").textContent = titulo;
+  $("estado-texto").textContent = texto || ""; $("estado-texto").hidden = !texto;
+  $("de-novo").hidden = !denovo;
+  painel("estado");
+}
+function mostrar({ pessoas }) {
+  const vao = pessoas.filter(p => p.status === "sim").map(p => p.nome), nao = pessoas.filter(p => p.status === "nao").map(p => p.nome);
+  $("p-titulo").textContent = vao.length ? "Presença confirmada!" : "Resposta enviada";
+  $("p-texto").textContent = vao.length
+    ? `${juntar(vao)}, esperamos ${vao.length > 1 ? "vocês" : "você"} dia 11/01, às 19h30.` + (nao.length ? ` ${juntar(nao)} não ${nao.length > 1 ? "vão" : "vai"}.` : "")
+    : `${juntar(nao)}, sentiremos ${nao.length > 1 ? "falta de vocês" : "sua falta"}. Se os planos mudarem, é só trocar a resposta.`;
+  painel("pronto");
+}
+
+async function buscar() {
+  const semLink = () => estado("Confirme pelo seu link", "Cada convidado tem um link só seu. Abra o convite pela mensagem que você recebeu para confirmar.");
+  if (!codigo) return semLink();
+  estado("Buscando seu convite…");
+  const r = await API.chamar("convite", { codigo });
+  if (r.erro === "convite") return semLink();
+  if (!r.ok) return estado("Seu convite não carregou", "Confira a internet e tente de novo.", true);
+  pessoas = r.pessoas;
+  const nomes = juntar(pessoas.map(p => p.nome)), varios = pessoas.length > 1;
+  // Três ou mais: "Ana e família" cabe na capa; os nomes aparecem em "Só alguns".
+  const chamado = pessoas.length > 2 ? pessoas[0].nome + " e família" : nomes;
+  $("oi").textContent = `Ei, ${chamado}!`;
+  $("quem").textContent = chamado + ",";
+  if (varios) {
+    $("pra").textContent = "Tem um convite só pra vocês";
+    $("pergunta").textContent = "vocês vão?";
+    $("r-sim").textContent = pessoas.length === 2 ? "Vamos os dois!" : "Vamos todos!";
+    $("r-alguns").textContent = pessoas.length === 2 ? "Só um de nós" : "Só alguns";
+    $("r-nao").textContent = "Não vamos";
+    $("r-alguns").hidden = false;
+    $("respostas").classList.add("tres");
+    $("nomes").replaceChildren(...pessoas.map(p => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "quem-vai verde"; b.textContent = p.nome; b.dataset.quem = p.quem;
+      b.setAttribute("aria-pressed", "false");
+      b.onclick = () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); erro(""); };
+      return b;
+    }));
+  }
+  // Se alguém entrou no convite depois da resposta, pergunta de novo.
+  pessoas.some(p => p.status === "pendente") ? painel("form") : mostrar(r);
+}
+$("de-novo").onclick = buscar;
+addEventListener("hashchange", () => location.reload());
+buscar();
+
+/* ---------- Resposta ---------- */
+function escolher(alguns) { $("respostas").hidden = alguns; $("alguns").hidden = !alguns; erro(""); }
+$("r-alguns").onclick = () => escolher(true);
+$("voltar").onclick = () => escolher(false);
+const erro = t => { $("erro").textContent = t; $("erro").hidden = !t; };
+$("form").onsubmit = async e => {
+  e.preventDefault(); erro("");
+  const botao = e.submitter || $("r-sim");
+  const quem = botao.value === "sim" ? pessoas.map(p => p.quem) : botao.value === "nao" ? []
+    : [...document.querySelectorAll("#nomes [aria-pressed=true]")].map(b => b.dataset.quem);
+  if (botao.value === "alguns" && !quem.length) return erro("Toque no nome de quem vai.");
+  const botoes = $("form").querySelectorAll("button"), texto = botao.textContent;
+  botoes.forEach(b => b.disabled = true); botao.textContent = "Enviando…";
+  const r = await API.chamar("confirmar", { codigo, quem });
+  botoes.forEach(b => b.disabled = false); botao.textContent = texto;
+  if (!r.ok) return erro("A resposta não foi enviada. Confira a internet e tente de novo.");
+  mostrar(r);
+  $("pronto").focus({ preventScroll: true });
+  if (quem.length) Arte.festa($("pronto"));
+};
+$("mudar").onclick = () => { escolher(false); painel("form"); $("form").querySelector("button").focus(); };
+</script>
+</body>
+</html>
