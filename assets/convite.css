@@ -79,3 +79,10 @@ a { color: inherit; }
 .pronto p { text-wrap: balance; }
 @media (max-width: 22rem) { .respostas, .agenda { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Só aparece quando o celular bloqueia a música antes do primeiro toque. */
+.mergulho { position: fixed; inset: 0; z-index: 10; width: 100%; border: 0; display: grid; place-content: center; gap: .6rem; padding: 1.5rem; color: #fff; text-align: center; background: linear-gradient(rgba(34, 184, 201, .93), rgba(11, 79, 138, .97)); transition: opacity .5s, transform .6s ease-in; }
+.mergulho::before { content: ""; justify-self: center; width: 7rem; height: 7rem; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .85); background: radial-gradient(circle at 32% 28%, #fff 0 9%, rgba(255, 255, 255, .28) 10% 100%); animation: boiar 2.6s ease-in-out infinite; }
+.mergulho span { font: 400 clamp(2.2rem, 10vw, 3.4rem)/1.1 Bangers, Impact, sans-serif; letter-spacing: .02em; text-shadow: 0 2px 8px rgba(6, 34, 62, .6); }
+.mergulho small { font-size: 1.1rem; font-weight: 800; }
+.mergulho.foi { opacity: 0; transform: translateY(-100%); pointer-events: none; }

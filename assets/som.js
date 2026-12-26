@@ -3,6 +3,7 @@
 (function () {
   const botao = document.getElementById("som"), musica = document.getElementById("musica"), CHAVE = "pedro6-mudo";
   const TOQUES = ["pointerup", "touchend", "click", "keydown"];
+  const mergulho = document.getElementById("mergulho");
   let mudo = false, comecou = false;
   try { mudo = localStorage.getItem(CHAVE) === "1"; } catch (_) {}
   musica.volume = .6;
@@ -14,13 +15,15 @@
   }
   function tocar() {
     if (mudo || document.hidden) return;
-    const p = musica.play(); if (p) p.catch(() => {}); // bloqueada: espera o primeiro toque
+    const p = musica.play(); if (p) p.catch(e => { if (e.name === "NotAllowedError" && !comecou && !tocou) mergulho.hidden = false; }); // bloqueada: pede o primeiro toque
   }
+  let tocou = false;
+  mergulho.onclick = () => { tocou = true; tocar(); mergulho.classList.add("foi"); setTimeout(() => { mergulho.hidden = true; }, 700); };
   const primeiro = e => { if (!botao.contains(e.target)) tocar(); };
   TOQUES.forEach(t => addEventListener(t, primeiro, { capture: true, passive: true }));
   musica.addEventListener("playing", () => { comecou = true; TOQUES.forEach(t => removeEventListener(t, primeiro, { capture: true })); pintar(); });
   musica.addEventListener("pause", pintar);
-  musica.addEventListener("error", () => { botao.hidden = true; });
+  musica.addEventListener("error", () => { botao.hidden = mergulho.hidden = true; });
   if (musica.error) botao.hidden = true;
 
   botao.onclick = () => {

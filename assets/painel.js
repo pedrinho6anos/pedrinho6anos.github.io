@@ -153,58 +153,59 @@ let BASE = "https://pedrinho6anos.github.io/";
 try { BASE = new URL("./", location.href).href; } catch (_) {}
 if (!BASE.startsWith("http")) BASE = "https://pedrinho6anos.github.io/";
 const linkDe = c => BASE + "#" + c.id;
-const mensagem = c => {
-  if (daEscola(c)) return `Oi! 👋 Este convite é para *${c.nome}* 🎈
-
-O *Pedro* vai fazer 6 anos e quer comemorar com a turma da escola! 🎉
-
-📅 Dia 11/01, segunda-feira
+const DADOS_FESTA = `📅 Dia 11/01, segunda-feira
 ⏰ Às 19h30
-📍 Buffet Tendetudu Festas 2, Santos
+⚓ Buffet Tendetudu Festas 2, Santos`;
+const mensagem = c => {
+  if (daEscola(c)) return `Oi! 🌊 Chegou um convite do fundo do mar para *${c.nome}*! 🐠
+
+O *Pedro* vai fazer 6 anos e quer a turma da escola mergulhando nessa festa com ele! 🎉
+
+${DADOS_FESTA}
 
 🎟️ O convite vale para *a criança e 1 acompanhante*.
 ✅ Confirme até 05/01
 
-👇 Toca no link para abrir o convite e confirmar:
+👇 Toca no link, aumenta o som e mergulha no convite:
 ${linkDe(c)}
 
 📲 Salva meu número aí, porque o lembrete da festa sai por aqui.`;
-  const ps = pessoasDe(c), varios = chamados(ps).length > 1;
-  return `Ei, ${chamar(ps)}! 🎈
+  const ps = pessoasDe(c), varios = ps.length > 1;
+  return `Ei, ${chamar(ps)}! 🌊
 
-Tem um convite só pra ${varios ? "vocês" : "você"}: *aniversário de 6 anos do Pedro* 🎉
+Chegou um convite do fundo do mar só pra ${varios ? "vocês" : "você"}: o *Pedro* vai fazer *6 anos*, e a festa vai ser um mergulho! 🐠🎉
 
-📅 Dia 11/01, segunda-feira
-⏰ Às 19h30
-📍 Buffet Tendetudu Festas 2, Santos
+${DADOS_FESTA}
 ✅ Confirme até 05/01
 
-👇 Toca no link para abrir e dizer ${varios ? "quem vai" : "se você vai"}:
+👇 Toca no link, aumenta o som e me diz ${varios ? "quem vem mergulhar" : "se você vem mergulhar"} com a gente:
 ${linkDe(c)}
 
 📲 Salva meu número aí, porque o lembrete da festa sai por aqui.`;
 };
 const cobranca = c => {
-  const ps = pessoasDe(c).filter(p => p.status === "pendente"), varios = chamados(ps).length > 1;
   const noPrazo = Date.now() < new Date("2027-01-06T00:00-03:00");
-  if (daEscola(c)) return `Oi! 👋 Passando para saber se *${c.nome}* vai ao *aniversário de 6 anos do Pedro* 🎈
+  const prazo = noPrazo ? "⏳ O barco fecha a lista dia 05/01." : "⏳ O barco está quase saindo, me responde hoje?";
+  if (daEscola(c)) return `Oi! 🌊 O cardume do Pedro está quase completo, só falta saber se *${c.nome}* vem! 🐠
 
-📅 Dia 11/01, às 19h30, no Buffet Tendetudu Festas 2.
+🎈 *Aniversário de 6 anos do Pedro*
+${DADOS_FESTA}
 🎟️ O convite vale para *a criança e 1 acompanhante*.
 
 👇 É rapidinho, toca aqui e confirma:
 ${linkDe(c)}
 
-${noPrazo ? "⏳ Estou fechando a lista dia 05/01." : "⏳ Estou fechando a lista, me responde hoje?"} O Pedro vai amar! 💛`;
-  return `Ei, ${chamar(ps)}! 👀
+${prazo} O Pedro vai amar! 💛`;
+  const ps = pessoasDe(c).filter(p => p.status === "pendente"), varios = ps.length > 1;
+  return `Ei, ${chamar(ps)}! 🌊
 
-${varios ? "Vocês vão" : "Vai"} perder esse festão? 🎉
-O *aniversário de 6 anos do Pedro* é dia 11/01, às 19h30, e só falta ${varios ? "vocês responderem" : "você responder"}!
+O cardume do Pedro está quase completo, só falta ${varios ? "vocês" : "você"}! 🐠
+O *aniversário de 6 anos do Pedro* é dia 11/01, às 19h30.
 
-👇 É rapidinho, toca aqui e me diz ${varios ? "quem vai" : "se vai"}:
+👇 É rapidinho, toca aqui e me diz ${varios ? "quem vem mergulhar" : "se vem mergulhar"} com a gente:
 ${linkDe(c)}
 
-${noPrazo ? "⏳ Estou fechando a lista dia 05/01." : "⏳ Estou fechando a lista, me responde hoje?"} O Pedro vai amar ${varios ? "ver vocês" : "te ver"} lá! 💛`;
+${prazo} O Pedro vai amar ${varios ? "ver vocês" : "te ver"} lá! 💛`;
 };
 
 // Links curtos do próprio site: waze.html, uber.html e mapa.html levam ao ponto exato.
@@ -214,7 +215,7 @@ Av. Bernardino de Campos, 79, Santos.
 🚗 *Ir de Waze:* ${BASE}waze
 🚕 *Ir de Uber:* ${BASE}uber
 🗺️ *Google Maps:* ${BASE}mapa`;
-const lembrete = c => `Ei, ${chamar(pessoasDe(c).filter(p => p.status === "sim"))}! 🎈\n\n🎉 É ${quando()}: *aniversário de 6 anos do Pedro*, às 19h30.\n\n${comoChegar}\n\nAté lá! 💛`;
+const lembrete = c => `Ei, ${chamar(pessoasDe(c).filter(p => p.status === "sim"))}! 🌊\n\nTudo pronto para o mergulho: é ${quando()} o *aniversário de 6 anos do Pedro*, às 19h30! 🐠🎉\n\n${comoChegar}\n\nAté lá! 💛`;
 
 function botaoZap(c, texto, cor, depois, tipo) {
   const celular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && self === top;
@@ -485,7 +486,7 @@ function telaFim() {
 
 /* ---------- Lembrar todo mundo ---------- */
 $("lembrar").onclick = () => lembrarTodos();
-const lembreteLista = () => `🎉 É ${quando()}! *Aniversário de 6 anos do Pedro*, às 19h30.\n\n${comoChegar}\n\nTe esperamos lá! 💛`;
+const lembreteLista = () => `🌊 Tudo pronto para o mergulho: é ${quando()} o *aniversário de 6 anos do Pedro*, às 19h30! 🐠🎉\n\n${comoChegar}\n\nTe esperamos lá! 💛`;
 
 // Uma mensagem só, pela lista de transmissão do WhatsApp.
 function lembrarTodos() {
