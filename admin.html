@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/icone.png">
 <link rel="apple-touch-icon" href="assets/icone.png">
 <link rel="stylesheet" href="assets/style.css?v=2">
-<link rel="stylesheet" href="assets/painel.css?v=6">
+<link rel="stylesheet" href="assets/painel.css?v=9">
 </head>
 <body>
 <div class="faixa-teste" id="teste" hidden>Modo teste. A senha aqui é “teste”.</div>
@@ -31,9 +31,13 @@
     <h1 class="marca">6 anos do Pedro</h1>
     <button id="mais" type="button" aria-label="Mais opções"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
   </div>
-  <p class="conta" id="conta" hidden></p>
   <p class="atraso" id="atraso" role="status" hidden></p>
   <div class="placar" id="placar" role="group" aria-label="Respostas"></div>
+  <div class="conta-buffet">
+    <h2>Conta do buffet</h2>
+    <p>Só quem já confirmou</p>
+    <div class="placar dois" id="conta" role="group" aria-label="Conta do buffet"></div>
+  </div>
   <button class="grande ciano" id="lembrar" type="button" hidden></button>
   <button class="grande ciano" id="cobrar" type="button" hidden></button>
   <button class="grande amarelo" id="fila" type="button" hidden></button>
@@ -52,6 +56,6 @@
 
 <script src="config.js?v=3"></script>
 <script src="assets/api.js?v=8"></script>
-<script src="assets/painel.js?v=8"></script>
+<script src="assets/painel.js?v=9"></script>
 </body>
 </html>
