@@ -231,10 +231,10 @@ Chegou um convite do fundo do mar só pra ${varios ? "vocês" : "você"}: o *Ped
 ${DADOS_FESTA}
 ✅ Confirme até 05/01
 
-👇 Toca no link, aumenta o som e me diz ${varios ? "quem vem mergulhar" : "se você vem mergulhar"} com a gente:
+👇 Clique no link, aumente o volume e mergulhe com a gente!
 ${linkDe(c)}
 
-📲 Salva meu número aí, porque o lembrete da festa sai por aqui.`;
+📲 Salve meu contato, porque o lembrete da festa é enviado por aqui.`;
 };
 const cobranca = c => {
   const noPrazo = Date.now() < new Date("2027-01-06T00:00-03:00");
