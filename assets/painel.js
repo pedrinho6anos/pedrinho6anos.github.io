@@ -101,7 +101,7 @@ function marcarMenor(c, v) {
 function telaMenores() {
   const cs = dados.filter(daEscola).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   folha("", el("h2", { textContent: "Quem tem menos de 6 anos?" }),
-    el("p", { textContent: cs.length ? "Marque as crianças da escola que o buffet não cobra. O convite e a resposta de cada uma continuam iguais." : "Nenhuma criança da escola na lista ainda." }),
+    el("p", { textContent: cs.length ? "Quem confirma já responde isso no convite. Mexa aqui só para corrigir." : "Nenhuma criança da escola na lista ainda." }),
     ...cs.map(c => chaveMenor(menor6(c), v => marcarMenor(c, v), c.nome)),
     grande("Pronto", "verde", () => $("folha").close()));
 }
@@ -285,10 +285,8 @@ function telaNovo() {
   const TIPOS = { um: ["Uma pessoa", 1], casal: ["Casal", 2], familia: ["Família", 3], escola: ["Da escola", 1] };
   const escolha = el("div", { className: "tipos", role: "group", ariaLabel: "Tipo de convite" }), caixa = el("div", { style: "display:grid;gap:.6rem" });
   const previa = el("p", { className: "previa" }), campos = [];
-  const regra = el("p", { textContent: "Vale para a criança e 1 acompanhante. Use nome e sobrenome." });
+  const regra = el("p", { textContent: "Vale para a criança e 1 acompanhante. Quem confirma diz se ela tem menos de 6 anos. Use nome e sobrenome." });
   const mais = opcao("Adicionar mais uma pessoa", () => { abrirCampo().focus(); });
-  let menor = false;
-  const idade = chaveMenor(false, v => { menor = v; });
   const b = el("button", { type: "submit", className: "grande verde", textContent: "Criar convite" });
   const agenda = opcao("Escolher nos meus contatos", contatos);
   const limpo = x => (separar(x.value.replace(/[,;\t]/g, " "))[0] || {}).nome || "";
@@ -310,9 +308,9 @@ function telaNovo() {
     escolha.replaceChildren(...Object.entries(TIPOS).map(([k, [rotulo]]) => {
       const t = opcao(rotulo, () => { tipoNovo = k; montar(); }, "verde"); t.setAttribute("aria-pressed", k === tipoNovo); return t;
     }));
-    agenda.hidden = tipoNovo !== "um"; regra.hidden = idade.hidden = tipoNovo !== "escola"; pintar();
+    agenda.hidden = tipoNovo !== "um"; regra.hidden = tipoNovo !== "escola"; pintar();
   };
-  const f = el("form", {}, caixa, regra, idade, mais, previa, b);
+  const f = el("form", {}, caixa, regra, mais, previa, b);
   f.onsubmit = async e => {
     e.preventDefault();
     const nomes = campos.map(limpo).filter(Boolean);
@@ -320,7 +318,7 @@ function telaNovo() {
     if (tipoNovo === "escola") nomes.push(ACOMP);
     if (tipoNovo !== "um" && nomes.length < 2) { avisar(tipoNovo === "casal" ? "Escreva os dois nomes" : "Escreva quem é da família"); campos.find(x => !limpo(x)).focus(); return; }
     b.disabled = true; b.textContent = "Criando…";
-    const r = await pedir("importar", { pessoas: [{ nome: nomes[0], telefone: "", junto: nomes.slice(1), menor6: tipoNovo === "escola" && menor }] });
+    const r = await pedir("importar", { pessoas: [{ nome: nomes[0], telefone: "", junto: nomes.slice(1) }] });
     b.disabled = false; b.textContent = "Criar convite";
     if (!r) return;
     dados = r.convidados; desenhar();
@@ -678,7 +676,7 @@ function telaTirar(c) {
 
 /* ---------- Mais opções ---------- */
 $("mais").onclick = () => folha("", el("h2", { textContent: "Mais opções" }),
-  opcao("Colar uma lista de nomes", telaLista), opcao("Marcar menores de 6 da escola", telaMenores), opcao("Cobrar quem não respondeu", telaCobrar), opcao("Lembrar todo mundo", () => lembrarTodos()), opcao("Baixar a lista em planilha", baixar), opcao("Sair do painel", () => sair()), el("p", { textContent: "Versão " + ((document.querySelector("script[src*='painel.js']") || { src: "" }).src.split("v=")[1] || "de teste") }));
+  opcao("Colar uma lista de nomes", telaLista), opcao("Ver menores de 6 da escola", telaMenores), opcao("Cobrar quem não respondeu", telaCobrar), opcao("Lembrar todo mundo", () => lembrarTodos()), opcao("Baixar a lista em planilha", baixar), opcao("Sair do painel", () => sair()), el("p", { textContent: "Versão " + ((document.querySelector("script[src*='painel.js']") || { src: "" }).src.split("v=")[1] || "de teste") }));
 
 function baixar() {
   const rot = { sim: "Vai", nao: "Não vai", pendente: "Sem resposta" };

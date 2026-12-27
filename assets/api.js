@@ -57,7 +57,7 @@
     const fim = extra => { gravar(l); return { ok: true, convidados: l.map(x => ({ ...x })), ...extra }; };
     if (["convite", "confirmar"].includes(acao)) {
       if (!c) return { ok: false, erro: "convite" };
-      if (acao === "confirmar") { pessoas(c).forEach(p => c[CAMPOS[p.quem][1]] = d.quem.includes(p.quem) ? "sim" : "nao"); c.respondeuEm = agora; gravar(l); }
+      if (acao === "confirmar") { pessoas(c).forEach(p => c[CAMPOS[p.quem][1]] = d.quem.includes(p.quem) ? "sim" : "nao"); c.respondeuEm = agora; if (c.pai === "Acompanhante" && typeof d.menor === "boolean") c.menor6 = d.menor ? "sim" : "nao"; gravar(l); }
       return { ok: true, nome: c.nome, pessoas: pessoas(c) };
     }
     switch (acao) {

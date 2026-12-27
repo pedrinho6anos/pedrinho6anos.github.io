@@ -86,3 +86,4 @@ a { color: inherit; }
 .mergulho span { font: 400 clamp(2.2rem, 10vw, 3.4rem)/1.1 Bangers, Impact, sans-serif; letter-spacing: .02em; text-shadow: 0 2px 8px rgba(6, 34, 62, .6); }
 .mergulho small { font-size: 1.1rem; font-weight: 800; }
 .mergulho.foi { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+#idade strong { font-size: 1.2rem; font-weight: 900; overflow-wrap: anywhere; }
