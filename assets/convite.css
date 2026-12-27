@@ -87,3 +87,5 @@ a { color: inherit; }
 .mergulho small { font-size: 1.1rem; font-weight: 800; }
 .mergulho.foi { opacity: 0; transform: translateY(-100%); pointer-events: none; }
 #idade strong { font-size: 1.2rem; font-weight: 900; overflow-wrap: anywhere; }
+#idade .campo { width: 100%; min-height: 3.4rem; padding: .6rem 1rem; border: 2px solid #6f8fa3; border-radius: 1.1rem; background: #fff; color: inherit; font: inherit; font-size: 1.1rem; text-align: center; }
+#idade .campo:focus { outline: 3px solid var(--sol); border-color: #0b7f96; }

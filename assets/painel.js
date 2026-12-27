@@ -105,10 +105,10 @@ function telaMenores() {
     ...cs.map(c => chaveMenor(menor6(c), v => marcarMenor(c, v), c.nome)),
     grande("Pronto", "verde", () => $("folha").close()));
 }
-const chamados = ps => { const r = ps.filter(p => p.nome !== ACOMP); return r.length ? r : ps; };
+const chamados = ps => { const r = ps.filter(p => !p.acomp && p.nome !== ACOMP); return r.length ? r : ps; };
 const chamar = todos => chamarPor(chamados(todos));
 const chamarPor = ps => ps.length > 2 ? ps[0].nome + " e família" : juntar(ps.map(p => p.nome));
-const pessoasDe = c => [["eu", "nome", "status"], ...JUNTO.map(q => [q, q, q + "Status"])].filter(p => c[p[1]]).map(([quem, n, campo]) => ({ quem, nome: c[n], campo, status: c[campo] || "pendente" }));
+const pessoasDe = c => [["eu", "nome", "status"], ...JUNTO.map(q => [q, q, q + "Status"])].filter(p => c[p[1]]).map(([quem, n, campo]) => { const acomp = quem === "pai" && daEscola(c); return { quem, acomp, nome: acomp && c.acomp ? c.acomp : c[n], campo, status: c[campo] || "pendente" }; });
 // Pagante e não pagante só valem para quem confirmou. Não paga: criança da escola com menos de 6 anos.
 const isento = (c, p) => p.quem === "eu" && menor6(c);
 const passa = (c, p, f) => f === "pagam" ? p.status === "sim" && !isento(c, p) : f === "gratis" ? p.status === "sim" && isento(c, p) : p.status === f;
@@ -291,7 +291,7 @@ function telaNovo() {
   const TIPOS = { um: ["Uma pessoa", 1], casal: ["Casal", 2], familia: ["Família", 3], escola: ["Da escola", 1] };
   const escolha = el("div", { className: "tipos", role: "group", ariaLabel: "Tipo de convite" }), caixa = el("div", { style: "display:grid;gap:.6rem" });
   const previa = el("p", { className: "previa" }), campos = [];
-  const regra = el("p", { textContent: "Vale para a criança e 1 acompanhante. Quem confirma diz se ela tem menos de 6 anos. Use nome e sobrenome." });
+  const regra = el("p", { textContent: "Vale para a criança e 1 acompanhante. Quem confirma escreve o nome do acompanhante e diz se ela tem menos de 6 anos. Use nome e sobrenome." });
   const mais = opcao("Adicionar mais uma pessoa", () => { abrirCampo().focus(); });
   const b = el("button", { type: "submit", className: "grande verde", textContent: "Criar convite" });
   const agenda = opcao("Escolher nos meus contatos", contatos);
@@ -625,7 +625,23 @@ function telaPessoa(id) {
     opcao("Tirar da lista", () => telaTirar(c), "perigo"));
 }
 
-const opcaoFamilia = (c, voltar) => opcao(pessoasDe(c).length > 1 ? "Mudar quem vai junto" : "Quem vai junto?", () => telaFamilia(c, voltar));
+// Escola: o nome do acompanhante vem de quem confirma. Aqui é só para corrigir.
+function telaAcomp(c, voltar) {
+  const nome = el("input", { className: "campo", value: c.acomp || "", placeholder: "Nome do acompanhante", ariaLabel: "Nome do acompanhante", autocomplete: "off", autocapitalize: "words", maxLength: 60 });
+  const b = el("button", { type: "submit", className: "grande verde", textContent: "Salvar" });
+  const f = el("form", {}, nome, b);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const novo = capricho(nome.value.replace(/\s+/g, " ").trim());
+    if (novo.length < 2) return avisar("Escreva o nome do acompanhante");
+    b.disabled = true; b.textContent = "Salvando…";
+    const r = await pedir("acomp", { id: c.id, nome: novo });
+    if (!r) { b.disabled = false; b.textContent = "Salvar"; return; }
+    dados = r.convidados; desenhar(); voltar();
+  };
+  folha("", el("h2", { textContent: `Quem acompanha ${c.nome}?` }), el("p", { textContent: "Quem confirma já escreve esse nome no convite." }), f, opcao("Voltar", voltar));
+}
+const opcaoFamilia = (c, voltar) => daEscola(c) ? opcao("Nome do acompanhante", () => telaAcomp(c, voltar)) : opcao(pessoasDe(c).length > 1 ? "Mudar quem vai junto" : "Quem vai junto?", () => telaFamilia(c, voltar));
 function telaFamilia(c, voltar) {
   const campo = (rotulo, value) => el("input", { className: "campo", value: value || "", placeholder: rotulo, ariaLabel: rotulo, autocomplete: "off", autocapitalize: "words", maxLength: 80 });
   // Cada campo tem seu lugar fixo: corrigir um nome não mexe na resposta de ninguém.
@@ -689,7 +705,7 @@ function baixar() {
   const cel = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
   const quem = { eu: "Convidado" };
   const linhas = [["Nome", "Quem é", "Convite de", "Resposta", "WhatsApp", "Respondeu em", "Link do convite", "Pagante"],
-    ...dados.flatMap(c => pessoasDe(c).map(p => [p.nome, quem[p.quem] || "Vai junto", c.nome, rot[p.status], c.telefone, c.respondeuEm ? new Date(c.respondeuEm).toLocaleString("pt-BR") : "", linkDe(c), isento(c, p) ? "Não, menos de 6 anos" : "Sim"]))];
+    ...dados.flatMap(c => pessoasDe(c).map(p => [p.nome, p.acomp ? "Acompanhante" : quem[p.quem] || "Vai junto", c.nome, rot[p.status], c.telefone, c.respondeuEm ? new Date(c.respondeuEm).toLocaleString("pt-BR") : "", linkDe(c), isento(c, p) ? "Não, menos de 6 anos" : "Sim"]))];
   const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + linhas.map(l => l.map(cel).join(";")).join("\r\n")], { type: "text/csv" })), download: "convidados-6-anos-do-pedro.csv" });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }

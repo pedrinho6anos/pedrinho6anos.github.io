@@ -57,8 +57,8 @@
     const fim = extra => { gravar(l); return { ok: true, convidados: l.map(x => ({ ...x })), ...extra }; };
     if (["convite", "confirmar"].includes(acao)) {
       if (!c) return { ok: false, erro: "convite" };
-      if (acao === "confirmar") { pessoas(c).forEach(p => c[CAMPOS[p.quem][1]] = d.quem.includes(p.quem) ? "sim" : "nao"); c.respondeuEm = agora; if (c.pai === "Acompanhante" && typeof d.menor === "boolean") c.menor6 = d.menor ? "sim" : "nao"; gravar(l); }
-      return { ok: true, nome: c.nome, pessoas: pessoas(c) };
+      if (acao === "confirmar") { pessoas(c).forEach(p => c[CAMPOS[p.quem][1]] = d.quem.includes(p.quem) ? "sim" : "nao"); c.respondeuEm = agora; if (c.pai === "Acompanhante" && typeof d.menor === "boolean") { c.menor6 = d.menor ? "sim" : "nao"; c.acomp = d.acomp || c.acomp; } gravar(l); }
+      return { ok: true, nome: c.nome, pessoas: pessoas(c), acomp: c.acomp || "" };
     }
     switch (acao) {
       case "entrar": return d.senha === "teste" ? { ok: true, token: "teste" } : { ok: false, erro: "senha" };
@@ -76,6 +76,7 @@
         return fim({ novos, repetidos });
       }
       case "familia": familia(c, d.junto); break;
+      case "acomp": c.acomp = d.nome; break;
       case "menor": c.menor6 = d.menor ? "sim" : ""; break;
       case "status": c[CAMPOS[d.quem || "eu"][1]] = d.status; c.respondeuEm = d.status === "pendente" ? "" : agora; break;
       case "enviado": c[{ lembrete: "lembradoEm", cobranca: "cobradoEm" }[d.tipo] || "enviadoEm"] = agora; break;
