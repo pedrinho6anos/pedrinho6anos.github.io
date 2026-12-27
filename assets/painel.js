@@ -272,17 +272,19 @@ const lembrete = c => `Ei, ${chamar(pessoasDe(c).filter(p => p.status === "sim")
 
 function botaoZap(c, texto, cor, depois, tipo) {
   // iPad e iPhone em "site para computador" se dizem Mac, mas têm tela de toque.
-  const celular = (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0)) && self === top;
-  const txt = encodeURIComponent(({ lembrete, cobranca }[tipo] || mensagem)(c)), tel = c.telefone;
+  const celular = (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0)), solto = self === top;
+  const recado = ({ lembrete, cobranca }[tipo] || mensagem)(c), txt = encodeURIComponent(recado), tel = c.telefone;
   // Nada de wa.me: o redirecionamento dele troca os emojis por "\uFFFD".
-  // No celular abre o app direto, sem deixar uma aba perdida no navegador.
-  const a = el("a", { href: celular ? `whatsapp://send?${tel ? `phone=${tel}&` : ""}text=${txt}` : `https://web.whatsapp.com/send?${tel ? `phone=${tel}&` : ""}text=${txt}` });
+  // Abre o WhatsApp instalado, no celular e no computador, sem deixar uma aba perdida no navegador.
+  const a = el("a", { href: solto ? `whatsapp://send?${tel ? `phone=${tel}&` : ""}text=${txt}` : `https://web.whatsapp.com/send?${tel ? `phone=${tel}&` : ""}text=${txt}` });
   a.className = cor ? "grande " + cor : "opcao";
-  if (!celular) { a.target = "_blank"; a.rel = "noopener"; }
+  if (!solto) { a.target = "_blank"; a.rel = "noopener"; }
   if (cor) a.innerHTML = ZAP;
   if (!cor) a.style.textDecoration = "none";
   a.append(texto);
   a.onclick = () => {
+    // No computador a mensagem também vai copiada: se o programa abrir vazio ou estranho, é só colar.
+    if (!celular && navigator.clipboard) navigator.clipboard.writeText(recado).then(() => avisar("Mensagem copiada também. Se precisar, cole com Ctrl+V")).catch(() => {});
     c[{ lembrete: "lembradoEm", cobranca: "cobradoEm" }[tipo] || "enviadoEm"] = new Date().toISOString();
     pedir("enviado", { id: c.id, tipo });
     setTimeout(() => { desenhar(); depois(); }, 400);
