@@ -12,7 +12,7 @@
 <meta property="og:description" content="Este convite é seu. Abra e confirme sua presença.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://pedrinho6anos.github.io/assets/previa.jpg">
-<link rel="stylesheet" href="assets/convite.css?v=5">
+<link rel="stylesheet" href="assets/convite.css?v=10">
 </head>
 <body>
 <div class="faixa-teste" id="teste" hidden>Modo teste: as confirmações ainda não são salvas</div>
@@ -80,6 +80,9 @@
           <button class="botao vazado ciano" type="submit" value="nao" id="r-nao">Não vou</button>
         </div>
         <div class="alguns" id="idade" hidden>
+          <label for="acomp"><strong>Nome de quem vai acompanhar</strong></label>
+          <input class="campo" id="acomp" type="text" maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="done" placeholder="Nome e sobrenome">
+          <p class="erro" id="acomp-erro" role="alert" hidden></p>
           <p><strong id="idade-pergunta"></strong><br>É só para a conta do buffet.</p>
           <button class="botao cheio verde" type="submit" value="sim" data-menor="1">Sim, menos de 6 anos</button>
           <button class="botao vazado" type="submit" value="sim" data-menor="0">Não, 6 anos ou mais</button>
@@ -102,7 +105,7 @@
 </main>
 
 <script src="config.js?v=3"></script>
-<script src="assets/api.js?v=8"></script>
+<script src="assets/api.js?v=10"></script>
 <script src="assets/som.js?v=2"></script>
 <script src="assets/arte.js?v=1"></script>
 <script src="assets/bichos.js?v=1"></script>
@@ -137,7 +140,7 @@ $("abrir").onclick = () => {
 
 /* ---------- Convite pessoal: index.html#codigo ---------- */
 const codigo = location.hash.slice(1) || (API.teste ? API.exemplo : "");
-let pessoas = [];
+let pessoas = [], acomp = "";
 // Convite da escola: a criança e um acompanhante sem nome.
 const daEscola = () => pessoas.length === 2 && pessoas[1].nome === "Acompanhante";
 const juntar = ns => ns.join(", ").replace(/, ([^,]*)$/, " e $1");
@@ -149,12 +152,12 @@ function estado(titulo, texto, denovo) {
   $("de-novo").hidden = !denovo;
   painel("estado");
 }
-function mostrar({ pessoas: ps }) {
-  pessoas = ps;
+function mostrar({ pessoas: ps, acomp: quemVai }) {
+  pessoas = ps; acomp = quemVai || acomp;
   if (daEscola()) {
     const vai = ps[0].status === "sim", so = vai && ps[1].status !== "sim";
     $("p-titulo").textContent = vai ? "Presença confirmada!" : "Resposta enviada";
-    $("p-texto").textContent = vai ? `${ps[0].nome}, esperamos você${so ? "" : " e seu acompanhante"} dia 11/01, às 19h30.`
+    $("p-texto").textContent = vai ? `${ps[0].nome}, esperamos você${so ? "" : ` e ${acomp || "seu acompanhante"}`} dia 11/01, às 19h30.`
       : `${ps[0].nome}, sentiremos sua falta. Se os planos mudarem, é só trocar a resposta.`;
     return painel("pronto");
   }
@@ -207,7 +210,10 @@ async function buscar() {
     }));
   }
   // Se alguém entrou no convite depois da resposta, pergunta de novo.
+  acomp = r.acomp || "";
   pessoas.some(p => p.status === "pendente") ? painel("form") : mostrar(r);
+  // Confirmou antes de existir o campo do nome: continua confirmado, só falta dizer quem acompanha.
+  if (daEscola() && pessoas[1].status === "sim" && !acomp) { painel("form"); perguntarIdade(); }
 }
 $("de-novo").onclick = buscar;
 addEventListener("hashchange", () => location.reload());
@@ -215,6 +221,12 @@ buscar();
 
 /* ---------- Resposta ---------- */
 function escolher(alguns) { $("respostas").hidden = alguns; $("alguns").hidden = !alguns; $("idade").hidden = true; $("regra").hidden = !daEscola(); erro(""); }
+function perguntarIdade() {
+  $("idade-pergunta").textContent = `${pessoas[0].nome} tem menos de 6 anos?`;
+  $("acomp").value = $("acomp").value || acomp;
+  $("respostas").hidden = $("regra").hidden = true; $("idade").hidden = false;
+}
+$("acomp").oninput = () => { $("acomp-erro").hidden = true; };
 $("idade-voltar").onclick = () => escolher(false);
 $("r-alguns").onclick = () => escolher(true);
 $("voltar").onclick = () => escolher(false);
@@ -224,9 +236,12 @@ $("form").onsubmit = async e => {
   const botao = e.submitter || $("r-sim");
   // Escola: quem confirma diz a idade da criança, porque o buffet não cobra menores de 6.
   if (daEscola() && botao.value === "sim" && !botao.dataset.menor) {
-    $("idade-pergunta").textContent = `${pessoas[0].nome} tem menos de 6 anos?`;
-    $("respostas").hidden = $("regra").hidden = true; $("idade").hidden = false;
-    $("idade").querySelector("button").focus({ preventScroll: true });
+    perguntarIdade(); $("acomp").focus();
+    return;
+  }
+  const nomeAcomp = $("acomp").value.replace(/\s+/g, " ").trim();
+  if (botao.dataset.menor && !/[a-zà-ÿ].*[a-zà-ÿ]/i.test(nomeAcomp)) {
+    $("acomp-erro").textContent = "Escreva o nome de quem vai acompanhar."; $("acomp-erro").hidden = false; $("acomp").focus();
     return;
   }
   const quem = botao.value === "sim" ? pessoas.map(p => p.quem) : botao.value === "nao" ? []
@@ -234,7 +249,7 @@ $("form").onsubmit = async e => {
   if (botao.value === "alguns" && !quem.length) return erro("Toque no nome de quem vai.");
   const botoes = $("form").querySelectorAll("button"), texto = botao.textContent;
   botoes.forEach(b => b.disabled = true); botao.textContent = "Enviando…";
-  const r = await API.chamar("confirmar", { codigo, quem, ...(botao.dataset.menor ? { menor: botao.dataset.menor === "1" } : {}) });
+  const r = await API.chamar("confirmar", { codigo, quem, ...(botao.dataset.menor ? { menor: botao.dataset.menor === "1", acomp: nomeAcomp } : {}) });
   botoes.forEach(b => b.disabled = false); botao.textContent = texto;
   if (!r.ok) return erro("Ainda não consegui confirmar. O Google está demorando, tente de novo em um minuto.");
   mostrar(r);
