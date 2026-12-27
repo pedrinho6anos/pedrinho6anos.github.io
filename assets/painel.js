@@ -211,12 +211,16 @@ const mensagem = c => {
 O *Pedro* vai fazer 6 anos e quer a turma da escola mergulhando nessa festa com ele! 🎉
 
 ${DADOS_FESTA}
-
-🎟️ O convite vale para *a criança e 1 acompanhante*.
 ✅ Confirme até 05/01
 
 👇 Toca no link, aumenta o som e mergulha no convite:
 ${linkDe(c)}
+
+💕 Uma informação importante sobre a festinha!
+
+Como estamos organizando tudo com muito carinho e temos uma limitação de espaço, pedimos, por gentileza, que acompanhe a criança apenas um responsável (pai ou mãe).
+
+Agradecemos muito a compreensão e esperamos vocês para comemorar esse dia especial com o Pedro! 🥰🎂
 
 📲 Salva meu número aí, porque o lembrete da festa sai por aqui.`;
   const ps = pessoasDe(c), varios = ps.length > 1;
