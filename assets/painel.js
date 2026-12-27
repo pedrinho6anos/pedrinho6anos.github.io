@@ -222,7 +222,7 @@ Como estamos organizando tudo com muito carinho e temos uma limitação de espa�
 
 Agradecemos muito a compreensão e esperamos vocês para comemorar esse dia especial com o Pedro! 🥰🎂
 
-📲 Salva meu número aí, porque o lembrete da festa sai por aqui.`;
+📲 Salve meu contato, porque o lembrete da festa é enviado por aqui.`;
   const ps = pessoasDe(c), varios = ps.length > 1;
   return `Ei, ${chamar(ps)}! 🌊
 
