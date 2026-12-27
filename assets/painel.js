@@ -133,6 +133,15 @@ const CONTA = {
   pagam: ["Pagantes", "ciano", "Pagantes confirmados"],
   gratis: ["Não pagantes", "verde", "Não pagantes confirmados"]
 };
+// Pacote fechado com o buffet: 50 pagantes. Cada pagante confirmado acima disso custa R$ 75.
+const PACOTE = 50, POR_EXTRA = 75;
+function contaExtra() {
+  const pagam = contar("pagam"), extras = Math.max(0, pagam - PACOTE), cabem = PACOTE - pagam;
+  $("extra").classList.toggle("passou", extras > 0);
+  $("extra").replaceChildren(el("span", { textContent: "A pagar a mais" }), el("strong", { textContent: "R$ " + (extras * POR_EXTRA).toLocaleString("pt-BR") }),
+    el("small", { textContent: extras ? `${extras} ${extras === 1 ? "pagante" : "pagantes"} além dos ${PACOTE} do pacote × R$ ${POR_EXTRA}`
+      : cabem ? `${cabem === 1 ? "Ainda cabe 1 pagante" : `Ainda cabem ${cabem} pagantes`} no pacote de ${PACOTE}` : `Pacote de ${PACOTE} completo. O próximo pagante custa R$ ${POR_EXTRA}` }));
+}
 const selo = c => {
   const ps = pessoasDe(c), vao = ps.filter(p => p.status === "sim").length;
   if (ps.every(p => p.status === "pendente")) return c.enviadoEm ? ["Sem resposta", "amarelo"] : ["Não enviado", ""];
@@ -151,6 +160,7 @@ function desenhar() {
   });
   $("placar").replaceChildren(...botoes(GRUPOS));
   $("conta").replaceChildren(...botoes(CONTA));
+  contaExtra();
   const lembrar = !quando() ? 0 : dados.filter(c => tem(c, "sim")).length;
   $("lembrar").hidden = !lembrar;
   $("lembrar").textContent = "Lembrar todo mundo";

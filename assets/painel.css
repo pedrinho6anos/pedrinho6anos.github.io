@@ -106,3 +106,11 @@ dialog[open] { animation: subir .22s cubic-bezier(.2, .8, .2, 1); }
 .conta-buffet p { color: #b9c4d6; margin-bottom: .6rem; }
 .placar.dois { grid-template-columns: 1fr 1fr; }
 #folha .quem-vai { width: 100%; }
+
+/* Quanto passa do pacote do buffet */
+.extra { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .1rem .8rem; margin-top: .7rem; padding: .8rem 1rem; border: 2px solid #46536b; border-radius: 1.1rem; }
+.extra span { font-weight: 800; }
+.extra strong { font-size: 1.6rem; font-weight: 900; white-space: nowrap; }
+.extra small { grid-column: 1 / -1; font-size: 1rem; opacity: .8; }
+.extra.passou { border-color: #ffd84a; }
+.extra.passou strong { color: #ffd84a; }
