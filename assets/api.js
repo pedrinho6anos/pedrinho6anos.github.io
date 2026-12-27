@@ -77,7 +77,7 @@
       }
       case "familia": familia(c, d.junto); break;
       case "acomp": c.acomp = d.nome; break;
-      case "menor": c.menor6 = d.menor ? "sim" : ""; break;
+      case "menor": { const q = d.quem || "eu", m = (c.menor6 === "sim" ? ["eu"] : String(c.menor6 || "").split(",").filter(x => CAMPOS[x])).filter(x => x !== q).concat(d.menor ? q : []); c.menor6 = m.join() === "eu" ? "sim" : m.join(); break; }
       case "status": c[CAMPOS[d.quem || "eu"][1]] = d.status; c.respondeuEm = d.status === "pendente" ? "" : agora; break;
       case "enviado": c[{ lembrete: "lembradoEm", cobranca: "cobradoEm" }[d.tipo] || "enviadoEm"] = agora; break;
       case "editar": c.nome = d.nome; c.telefone = fone(d.telefone); break;

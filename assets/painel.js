@@ -84,33 +84,34 @@ const JUNTO = ["pai", "mae", "p3", "p4", "p5", "p6", "p7", "p8"]; // nomes das c
 // Convite da escola: a criança e um acompanhante, sem nome. Quem é chamado no convite é só a criança.
 const ACOMP = "Acompanhante";
 const daEscola = c => c.pai === ACOMP;
-// Criança da escola com menos de 6 anos: o buffet não cobra. Só aparece aqui no painel, nunca no convite.
-const menor6 = c => daEscola(c) && c.menor6 === "sim";
-const TXT_MENOR = "Tem menos de 6 anos: o buffet não cobra";
+// Quem tem menos de 6 anos em cada convite: o buffet não cobra. Só aparece aqui no painel, nunca no convite.
+// A coluna menor6 guarda "sim" (a pessoa do convite), "nao", ou a lista de quem é: "eu,mae,p3".
+const menoresDe = c => c.menor6 === "sim" ? ["eu"] : String(c.menor6 || "").split(",").filter(q => q === "eu" || JUNTO.includes(q));
+const TXT_MENOR = "Menos de 6 anos, não paga";
 function chaveMenor(ligada, aoMudar, texto) {
   const b = el("button", { type: "button", className: "quem-vai verde", textContent: texto || TXT_MENOR, onclick: () => { ligada = !ligada; b.setAttribute("aria-pressed", ligada); aoMudar(ligada); } });
   b.setAttribute("aria-pressed", ligada);
   return b;
 }
-function marcarMenor(c, v) {
-  const x = achar(c.id) || c;
-  x.menor6 = c.menor6 = v ? "sim" : "";
+function marcarMenor(c, quem, v) {
+  const x = achar(c.id) || c, l = menoresDe(x).filter(q => q !== quem).concat(v ? quem : []);
+  x.menor6 = c.menor6 = l.join() === "eu" ? "sim" : l.join();
   desenhar();
-  pedir("menor", { id: c.id, menor: v }).then(r => { if (!r) pedir("listar", {}, true); });
+  pedir("menor", { id: c.id, quem, menor: v }).then(r => { if (!r) pedir("listar", {}, true); });
 }
 function telaMenores() {
-  const cs = dados.filter(daEscola).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const ps = dados.flatMap(c => pessoasDe(c).filter(p => p.status === "sim" && !p.acomp).map(p => ({ c, p }))).sort((a, b) => a.p.nome.localeCompare(b.p.nome, "pt-BR"));
   folha("", el("h2", { textContent: "Quem tem menos de 6 anos?" }),
-    el("p", { textContent: cs.length ? "Quem confirma já responde isso no convite. Mexa aqui só para corrigir." : "Nenhuma criança da escola na lista ainda." }),
-    ...cs.map(c => chaveMenor(menor6(c), v => marcarMenor(c, v), c.nome)),
+    el("p", { textContent: ps.length ? "Toque em quem já confirmou e tem menos de 6 anos. O buffet não cobra. Ninguém recebe aviso, e o convite não muda." : "Ninguém confirmou ainda." }),
+    ...ps.map(({ c, p }) => chaveMenor(isento(c, p), v => marcarMenor(c, p.quem, v), p.nome + (daEscola(c) ? " (escola)" : p.quem === "eu" ? "" : ` (com ${c.nome})`))),
     grande("Pronto", "verde", () => $("folha").close()));
 }
 const chamados = ps => { const r = ps.filter(p => !p.acomp && p.nome !== ACOMP); return r.length ? r : ps; };
 const chamar = todos => chamarPor(chamados(todos));
 const chamarPor = ps => ps.length > 2 ? ps[0].nome + " e família" : juntar(ps.map(p => p.nome));
 const pessoasDe = c => [["eu", "nome", "status"], ...JUNTO.map(q => [q, q, q + "Status"])].filter(p => c[p[1]]).map(([quem, n, campo]) => { const acomp = quem === "pai" && daEscola(c); return { quem, acomp, nome: acomp && c.acomp ? c.acomp : c[n], campo, status: c[campo] || "pendente" }; });
-// Pagante e não pagante só valem para quem confirmou. Não paga: criança da escola com menos de 6 anos.
-const isento = (c, p) => p.quem === "eu" && menor6(c);
+// Pagante e não pagante só valem para quem confirmou. Não paga: quem tem menos de 6 anos.
+const isento = (c, p) => !p.acomp && menoresDe(c).includes(p.quem);
 const passa = (c, p, f) => f === "pagam" ? p.status === "sim" && !isento(c, p) : f === "gratis" ? p.status === "sim" && isento(c, p) : p.status === f;
 const tem = (c, status) => pessoasDe(c).some(p => passa(c, p, status));
 const contar = status => dados.reduce((n, c) => n + pessoasDe(c).filter(p => !status || passa(c, p, status)).length, 0);
@@ -176,13 +177,15 @@ function desenhar() {
 }
 function familiaDe(c) {
   const ps = pessoasDe(c);
-  if (ps.length < 2) return null;
+  const menores = ps.filter(p => isento(c, p));
+  if (ps.length < 2) return menores.length ? el("small", { textContent: "menos de 6" }) : null;
   const alguns = filtro === "todos" ? ps : ps.filter(p => passa(c, p, filtro));
   const texto = alguns.length === ps.length ? "com " + juntar(ps.slice(1).map(p => p.nome))
     : (filtro === "pendente" ? "Falta: " : "Só ") + juntar(alguns.map(p => p.nome));
-  return el("small", { textContent: texto + (menor6(c) ? " · menos de 6" : "") });
+  return el("small", { textContent: texto + (!menores.length ? "" : daEscola(c) ? " · menos de 6" : " · menos de 6: " + juntar(menores.map(p => p.nome))) });
 }
 $("busca").oninput = desenhar;
+$("menores").onclick = () => telaMenores();
 $("todos").onclick = () => { filtro = "todos"; desenhar(); };
 
 /* ---------- Folha ---------- */
@@ -625,10 +628,10 @@ function telaPessoa(id) {
     ...(c.enviadoEm && tem(c, "pendente")
       ? [botaoZap(c, "Cobrar resposta", "verde", () => telaPessoa(id), "cobranca"), botaoZap(c, "Mandar o convite de novo", "", () => telaPessoa(id))]
       : [botaoZap(c, c.enviadoEm ? "Mandar de novo" : "Enviar no WhatsApp", "verde", () => telaPessoa(id))]),
-    daEscola(c) && chaveMenor(menor6(c), v => marcarMenor(c, v)),
     um && el("h3", { textContent: "Falou com você? Marque aqui" }),
     ...ps.flatMap(p => [!um && el("h3", { className: "pessoa", textContent: p.nome }),
-      el("div", { className: "par" }, marcar(p, "sim", "Vai", "verde"), marcar(p, "nao", "Não vai", "rosa"))]),
+      el("div", { className: "par" }, marcar(p, "sim", "Vai", "verde"), marcar(p, "nao", "Não vai", "rosa")),
+      !p.acomp && p.status !== "nao" && chaveMenor(isento(c, p), v => marcarMenor(c, p.quem, v))]),
     el("div", { className: "par", style: "margin-top:.7rem" }, opcaoFamilia(c, () => telaPessoa(id)), opcao("Nome e WhatsApp", () => telaNome(c, () => telaPessoa(id)))),
     opcao("Tirar da lista", () => telaTirar(c), "perigo"));
 }
@@ -706,7 +709,7 @@ function telaTirar(c) {
 
 /* ---------- Mais opções ---------- */
 $("mais").onclick = () => folha("", el("h2", { textContent: "Mais opções" }),
-  opcao("Colar uma lista de nomes", telaLista), opcao("Ver menores de 6 da escola", telaMenores), opcao("Cobrar quem não respondeu", telaCobrar), opcao("Lembrar todo mundo", () => lembrarTodos()), opcao("Baixar a lista em planilha", baixar), opcao("Sair do painel", () => sair()), el("p", { textContent: "Versão " + ((document.querySelector("script[src*='painel.js']") || { src: "" }).src.split("v=")[1] || "de teste") }));
+  opcao("Colar uma lista de nomes", telaLista), opcao("Marcar menores de 6 anos", telaMenores), opcao("Cobrar quem não respondeu", telaCobrar), opcao("Lembrar todo mundo", () => lembrarTodos()), opcao("Baixar a lista em planilha", baixar), opcao("Sair do painel", () => sair()), el("p", { textContent: "Versão " + ((document.querySelector("script[src*='painel.js']") || { src: "" }).src.split("v=")[1] || "de teste") }));
 
 function baixar() {
   const rot = { sim: "Vai", nao: "Não vai", pendente: "Sem resposta" };
