@@ -33,7 +33,7 @@
   addEventListener("pageshow", e => { if (e.persisted) conferir(); });
   setInterval(conferir, 20000);
   setInterval(trocar, 1000);
-})(20);
+})(21);
 </script>
 </head>
 <body>
@@ -60,7 +60,7 @@
   <div class="conta-buffet">
     <h2>Conta do buffet</h2>
     <p>Só quem já confirmou</p>
-    <div class="placar dois" id="conta" role="group" aria-label="Conta do buffet"></div>
+    <div class="placar" id="conta" role="group" aria-label="Conta do buffet"></div>
     <div class="extra" id="extra" role="status"></div>
     <button class="opcao" id="menores" type="button" style="margin-top:.7rem">Marcar menores de 6 anos</button>
   </div>
@@ -82,6 +82,6 @@
 
 <script src="config.js?v=3"></script>
 <script src="assets/api.js?v=11"></script>
-<script src="assets/painel.js?v=20"></script>
+<script src="assets/painel.js?v=21"></script>
 </body>
 </html>
