@@ -21,7 +21,7 @@
     if (!(nova > minha) || new URLSearchParams(location.search).get("v") === String(nova)) return;
     location.replace(location.pathname + "?v=" + nova + location.hash);
   }).catch(() => {});
-})(14);
+})(15);
 </script>
 </head>
 <body>
@@ -93,7 +93,7 @@
           <label for="acomp"><strong>Nome de quem vai acompanhar</strong></label>
           <input class="campo" id="acomp" type="text" maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="done" placeholder="Nome e sobrenome">
           <p class="erro" id="acomp-erro" role="alert" hidden></p>
-          <p><strong id="idade-pergunta"></strong><br>É só para a conta do buffet.</p>
+          <p><strong id="idade-pergunta"></strong></p>
           <button class="botao cheio verde" type="submit" value="sim" data-menor="1">Sim, menos de 6 anos</button>
           <button class="botao vazado" type="submit" value="sim" data-menor="0">Não, 6 anos ou mais</button>
           <button class="mais" id="idade-voltar" type="button">Voltar</button>
