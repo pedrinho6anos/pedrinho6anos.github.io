@@ -133,14 +133,21 @@ const CONTA = {
   pagam: ["Pagantes", "ciano", "Pagantes confirmados"],
   gratis: ["Não pagantes", "verde", "Não pagantes confirmados"]
 };
-// Pacote fechado com o buffet: 50 pagantes. Cada pagante confirmado acima disso custa R$ 75.
-const PACOTE = 50, POR_EXTRA = 75;
+// Pacote fechado com o buffet: 50 pagantes e mais 5 de cortesia. Do 56º em diante, cada um custa R$ 75.
+const PACOTE = 50, CORTESIAS = 5, POR_EXTRA = 75;
+const cortesias = () => Math.min(CORTESIAS, Math.max(0, contar("pagam") - PACOTE));
 function contaExtra() {
-  const pagam = contar("pagam"), extras = Math.max(0, pagam - PACOTE), cabem = PACOTE - pagam;
+  const total = contar("pagam"), usadas = cortesias(), extras = Math.max(0, total - PACOTE - CORTESIAS), cabem = PACOTE - total, livres = CORTESIAS - usadas;
+  // Cortesia não é uma pessoa marcada: são as primeiras vagas depois do pacote. Por isso sai da conta de pagantes.
+  const [pagam, gratis] = $("conta").children;
+  pagam.querySelector("strong").textContent = total - usadas;
+  gratis.before(el("button", { type: "button", className: "amarelo", onclick: () => avisar(`Depois dos ${PACOTE} do pacote, ${CORTESIAS} pagantes entram de graça`) },
+    el("strong", { textContent: usadas }), `Cortesias (até\u00a0${CORTESIAS})`));
   $("extra").classList.toggle("passou", extras > 0);
   $("extra").replaceChildren(el("span", { textContent: "A pagar a mais" }), el("strong", { textContent: "R$ " + (extras * POR_EXTRA).toLocaleString("pt-BR") }),
-    el("small", { textContent: extras ? `${extras} ${extras === 1 ? "pagante" : "pagantes"} além dos ${PACOTE} do pacote × R$ ${POR_EXTRA}`
-      : cabem ? `${cabem === 1 ? "Ainda cabe 1 pagante" : `Ainda cabem ${cabem} pagantes`} no pacote de ${PACOTE}` : `Pacote de ${PACOTE} completo. O próximo pagante custa R$ ${POR_EXTRA}` }));
+    el("small", { textContent: extras ? `${extras} ${extras === 1 ? "pagante" : "pagantes"} além do pacote e das cortesias × R$ ${POR_EXTRA}`
+      : cabem > 0 ? `${cabem === 1 ? "Ainda cabe 1" : `Ainda cabem ${cabem}`} no pacote de ${PACOTE}, mais ${CORTESIAS} cortesias`
+      : livres ? `Pacote de ${PACOTE} completo. ${livres === 1 ? "Resta 1 cortesia" : `Restam ${livres} cortesias`}` : `Pacote e cortesias completos. O próximo pagante custa R$ ${POR_EXTRA}` }));
 }
 const selo = c => {
   const ps = pessoasDe(c), vao = ps.filter(p => p.status === "sim").length;
@@ -175,7 +182,7 @@ function desenhar() {
   const q = $("busca").hidden ? "" : norm($("busca").value);
   const grupo = dados.filter(c => filtro === "todos" || tem(c, filtro));
   const itens = grupo.filter(c => pessoasDe(c).some(p => norm(p.nome).includes(q))).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-  $("titulo").textContent = `${filtro === "todos" ? "Convidados" : (GRUPOS[filtro] || CONTA[filtro])[2]} (${contar(filtro === "todos" ? "" : filtro)})`;
+  $("titulo").textContent = `${filtro === "todos" ? "Convidados" : filtro === "pagam" && cortesias() ? "Pagantes e cortesias" : (GRUPOS[filtro] || CONTA[filtro])[2]} (${contar(filtro === "todos" ? "" : filtro)})`;
   $("todos").hidden = filtro === "todos";
   $("lista").replaceChildren(...itens.map(c => {
     const [t, cor] = selo(c);
