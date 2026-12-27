@@ -271,10 +271,12 @@ Av. Bernardino de Campos, 79, Santos.
 const lembrete = c => `Ei, ${chamar(pessoasDe(c).filter(p => p.status === "sim"))}! 🌊\n\nTudo pronto para o mergulho: é ${quando()} o *aniversário de 6 anos do Pedro*, às 19h30! 🐠🎉\n\n${daEscola(c) ? "🎟️ Lembrando: o convite vale para *a criança e 1 acompanhante*.\n\n" : ""}${comoChegar}\n\nAté lá! 💛`;
 
 function botaoZap(c, texto, cor, depois, tipo) {
-  const celular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && self === top;
+  // iPad e iPhone em "site para computador" se dizem Mac, mas têm tela de toque.
+  const celular = (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0)) && self === top;
   const txt = encodeURIComponent(({ lembrete, cobranca }[tipo] || mensagem)(c)), tel = c.telefone;
+  // Nada de wa.me: o redirecionamento dele troca os emojis por "\uFFFD".
   // No celular abre o app direto, sem deixar uma aba perdida no navegador.
-  const a = el("a", { href: celular ? `whatsapp://send?${tel ? `phone=${tel}&` : ""}text=${txt}` : `https://wa.me/${tel}?text=${txt}` });
+  const a = el("a", { href: celular ? `whatsapp://send?${tel ? `phone=${tel}&` : ""}text=${txt}` : `https://web.whatsapp.com/send?${tel ? `phone=${tel}&` : ""}text=${txt}` });
   a.className = cor ? "grande " + cor : "opcao";
   if (!celular) { a.target = "_blank"; a.rel = "noopener"; }
   if (cor) a.innerHTML = ZAP;
@@ -354,7 +356,7 @@ async function contatos() {
 }
 
 // iPhone não deixa site abrir os contatos: ele exporta e escolhe o arquivo aqui.
-const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
 function telaArquivo() {
   // No iPhone, sem filtro de tipo: com filtro o .vcf pode aparecer apagado em Arquivos.
   const arq = el("input", { type: "file", hidden: true });
