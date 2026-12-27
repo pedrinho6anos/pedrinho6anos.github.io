@@ -12,14 +12,28 @@
 <link rel="stylesheet" href="assets/style.css?v=2">
 <link rel="stylesheet" href="assets/painel.css?v=9">
 <script>
-// O navegador guarda a página por alguns minutos. Se já existe versão mais nova, abre a nova, uma vez só.
+// Confere se existe versão mais nova ao abrir, ao voltar para a tela e a cada 20 segundos.
+// Só troca quando não há nada aberto nem sendo salvo, para não perder o que a pessoa está fazendo.
 (function (minha) {
-  fetch("versao.txt?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
-    const nova = parseInt(t, 10);
-    if (!(nova > minha) || new URLSearchParams(location.search).get("v") === String(nova)) return;
+  let nova = 0;
+  const livre = () => {
+    const f = document.getElementById("folha"), s = document.getElementById("senha");
+    return !(f && f.open) && !(s && s.value && !document.getElementById("entrada").hidden) && !(typeof ocupado === "number" && ocupado > 0);
+  };
+  const trocar = () => {
+    if (!(nova > minha) || new URLSearchParams(location.search).get("v") === String(nova) || !livre()) return;
     location.replace(location.pathname + "?v=" + nova + location.hash);
-  }).catch(() => {});
-})(12);
+  };
+  const conferir = () => {
+    if (document.hidden) return;
+    fetch("versao.txt?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { nova = parseInt(t, 10) || nova; trocar(); }).catch(() => {});
+  };
+  conferir();
+  document.addEventListener("visibilitychange", conferir);
+  addEventListener("pageshow", e => { if (e.persisted) conferir(); });
+  setInterval(conferir, 20000);
+  setInterval(trocar, 1000);
+})(13);
 </script>
 </head>
 <body>
@@ -66,6 +80,6 @@
 
 <script src="config.js?v=3"></script>
 <script src="assets/api.js?v=10"></script>
-<script src="assets/painel.js?v=12"></script>
+<script src="assets/painel.js?v=13"></script>
 </body>
 </html>
