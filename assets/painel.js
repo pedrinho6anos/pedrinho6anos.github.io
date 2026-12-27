@@ -213,7 +213,7 @@ O *Pedro* vai fazer 6 anos e quer a turma da escola mergulhando nessa festa com 
 ${DADOS_FESTA}
 ✅ Confirme até 05/01
 
-👇 Toca no link, aumenta o som e mergulha no convite:
+👇 Clique no link, aumente o volume e mergulhe com a gente!
 ${linkDe(c)}
 
 💕 Uma informação importante sobre a festinha!
