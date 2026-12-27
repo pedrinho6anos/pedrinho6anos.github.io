@@ -109,8 +109,11 @@ const chamados = ps => { const r = ps.filter(p => p.nome !== ACOMP); return r.le
 const chamar = todos => chamarPor(chamados(todos));
 const chamarPor = ps => ps.length > 2 ? ps[0].nome + " e família" : juntar(ps.map(p => p.nome));
 const pessoasDe = c => [["eu", "nome", "status"], ...JUNTO.map(q => [q, q, q + "Status"])].filter(p => c[p[1]]).map(([quem, n, campo]) => ({ quem, nome: c[n], campo, status: c[campo] || "pendente" }));
-const tem = (c, status) => pessoasDe(c).some(p => p.status === status);
-const contar = status => dados.reduce((n, c) => n + pessoasDe(c).filter(p => !status || p.status === status).length, 0);
+// Pagante e não pagante só valem para quem confirmou. Não paga: criança da escola com menos de 6 anos.
+const isento = (c, p) => p.quem === "eu" && menor6(c);
+const passa = (c, p, f) => f === "pagam" ? p.status === "sim" && !isento(c, p) : f === "gratis" ? p.status === "sim" && isento(c, p) : p.status === f;
+const tem = (c, status) => pessoasDe(c).some(p => passa(c, p, status));
+const contar = status => dados.reduce((n, c) => n + pessoasDe(c).filter(p => !status || passa(c, p, status)).length, 0);
 const juntar = ns => ns.join(", ").replace(/, ([^,]*)$/, " e $1");
 const naoEnviado = c => !c.enviadoEm && pessoasDe(c).every(p => p.status === "pendente");
 // Lembrete: "hoje" no dia da festa, "amanhã" na véspera, vazio no resto do ano. No modo teste, sempre "hoje".
@@ -125,6 +128,10 @@ const GRUPOS = {
   pendente: ["Sem resposta", "amarelo", "Quem não respondeu"],
   nao: ["Não vão", "rosa", "Quem não vai"]
 };
+const CONTA = {
+  pagam: ["Pagantes", "ciano", "Pagantes confirmados"],
+  gratis: ["Não pagantes", "verde", "Não pagantes confirmados"]
+};
 const selo = c => {
   const ps = pessoasDe(c), vao = ps.filter(p => p.status === "sim").length;
   if (ps.every(p => p.status === "pendente")) return c.enviadoEm ? ["Sem resposta", "amarelo"] : ["Não enviado", ""];
@@ -135,15 +142,14 @@ const selo = c => {
 
 function desenhar() {
   if (carregou) guardarLista();
-  $("placar").replaceChildren(...Object.entries(GRUPOS).map(([k, [rotulo, cor]]) => {
+  const botoes = grupos => Object.entries(grupos).map(([k, [rotulo, cor]]) => {
     const b = el("button", { type: "button", className: cor, onclick: () => { filtro = filtro === k ? "todos" : k; desenhar(); } },
       el("strong", { textContent: contar(k) }), rotulo);
     b.setAttribute("aria-pressed", filtro === k);
     return b;
-  }));
-  const vao = contar("sim"), gratis = dados.filter(c => menor6(c) && c.status === "sim").length;
-  $("conta").hidden = !dados.some(menor6);
-  $("conta").textContent = `O buffet cobra ${vao - gratis} de ${vao} que vão. ${gratis === 1 ? "1 criança da escola tem" : gratis + " crianças da escola têm"} menos de 6 anos.`;
+  });
+  $("placar").replaceChildren(...botoes(GRUPOS));
+  $("conta").replaceChildren(...botoes(CONTA));
   const lembrar = !quando() ? 0 : dados.filter(c => tem(c, "sim")).length;
   $("lembrar").hidden = !lembrar;
   $("lembrar").textContent = "Lembrar todo mundo";
@@ -158,7 +164,7 @@ function desenhar() {
   const q = $("busca").hidden ? "" : norm($("busca").value);
   const grupo = dados.filter(c => filtro === "todos" || tem(c, filtro));
   const itens = grupo.filter(c => pessoasDe(c).some(p => norm(p.nome).includes(q))).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-  $("titulo").textContent = `${filtro === "todos" ? "Convidados" : GRUPOS[filtro][2]} (${contar(filtro === "todos" ? "" : filtro)})`;
+  $("titulo").textContent = `${filtro === "todos" ? "Convidados" : (GRUPOS[filtro] || CONTA[filtro])[2]} (${contar(filtro === "todos" ? "" : filtro)})`;
   $("todos").hidden = filtro === "todos";
   $("lista").replaceChildren(...itens.map(c => {
     const [t, cor] = selo(c);
@@ -171,7 +177,7 @@ function desenhar() {
 function familiaDe(c) {
   const ps = pessoasDe(c);
   if (ps.length < 2) return null;
-  const alguns = filtro === "todos" ? ps : ps.filter(p => p.status === filtro);
+  const alguns = filtro === "todos" ? ps : ps.filter(p => passa(c, p, filtro));
   const texto = alguns.length === ps.length ? "com " + juntar(ps.slice(1).map(p => p.nome))
     : (filtro === "pendente" ? "Falta: " : "Só ") + juntar(alguns.map(p => p.nome));
   return el("small", { textContent: texto + (menor6(c) ? " · menos de 6" : "") });
@@ -682,8 +688,8 @@ function baixar() {
   const rot = { sim: "Vai", nao: "Não vai", pendente: "Sem resposta" };
   const cel = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
   const quem = { eu: "Convidado" };
-  const linhas = [["Nome", "Quem é", "Convite de", "Resposta", "WhatsApp", "Respondeu em", "Link do convite", "Buffet cobra"],
-    ...dados.flatMap(c => pessoasDe(c).map(p => [p.nome, quem[p.quem] || "Vai junto", c.nome, rot[p.status], c.telefone, c.respondeuEm ? new Date(c.respondeuEm).toLocaleString("pt-BR") : "", linkDe(c), p.quem === "eu" && menor6(c) ? "Não, menos de 6 anos" : "Sim"]))];
+  const linhas = [["Nome", "Quem é", "Convite de", "Resposta", "WhatsApp", "Respondeu em", "Link do convite", "Pagante"],
+    ...dados.flatMap(c => pessoasDe(c).map(p => [p.nome, quem[p.quem] || "Vai junto", c.nome, rot[p.status], c.telefone, c.respondeuEm ? new Date(c.respondeuEm).toLocaleString("pt-BR") : "", linkDe(c), isento(c, p) ? "Não, menos de 6 anos" : "Sim"]))];
   const a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + linhas.map(l => l.map(cel).join(";")).join("\r\n")], { type: "text/csv" })), download: "convidados-6-anos-do-pedro.csv" });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
