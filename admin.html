@@ -11,6 +11,16 @@
 <link rel="apple-touch-icon" href="assets/icone.png">
 <link rel="stylesheet" href="assets/style.css?v=2">
 <link rel="stylesheet" href="assets/painel.css?v=9">
+<script>
+// O navegador guarda a página por alguns minutos. Se já existe versão mais nova, abre a nova, uma vez só.
+(function (minha) {
+  fetch("versao.txt?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+    const nova = parseInt(t, 10);
+    if (!(nova > minha) || new URLSearchParams(location.search).get("v") === String(nova)) return;
+    location.replace(location.pathname + "?v=" + nova + location.hash);
+  }).catch(() => {});
+})(11);
+</script>
 </head>
 <body>
 <div class="faixa-teste" id="teste" hidden>Modo teste. A senha aqui é “teste”.</div>
@@ -56,6 +66,6 @@
 
 <script src="config.js?v=3"></script>
 <script src="assets/api.js?v=10"></script>
-<script src="assets/painel.js?v=10"></script>
+<script src="assets/painel.js?v=11"></script>
 </body>
 </html>

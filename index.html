@@ -13,6 +13,16 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://pedrinho6anos.github.io/assets/previa.jpg">
 <link rel="stylesheet" href="assets/convite.css?v=10">
+<script>
+// O navegador guarda a página por alguns minutos. Se já existe versão mais nova, abre a nova, uma vez só.
+(function (minha) {
+  fetch("versao.txt?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+    const nova = parseInt(t, 10);
+    if (!(nova > minha) || new URLSearchParams(location.search).get("v") === String(nova)) return;
+    location.replace(location.pathname + "?v=" + nova + location.hash);
+  }).catch(() => {});
+})(11);
+</script>
 </head>
 <body>
 <div class="faixa-teste" id="teste" hidden>Modo teste: as confirmações ainda não são salvas</div>
