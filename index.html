@@ -21,7 +21,7 @@
     if (!(nova > minha) || new URLSearchParams(location.search).get("v") === String(nova)) return;
     location.replace(location.pathname + "?v=" + nova + location.hash);
   }).catch(() => {});
-})(13);
+})(14);
 </script>
 </head>
 <body>
@@ -261,7 +261,8 @@ $("form").onsubmit = async e => {
   botoes.forEach(b => b.disabled = true); botao.textContent = "Enviando…";
   const r = await API.chamar("confirmar", { codigo, quem, ...(botao.dataset.menor ? { menor: botao.dataset.menor === "1", acomp: nomeAcomp } : {}) });
   botoes.forEach(b => b.disabled = false); botao.textContent = texto;
-  if (!r.ok) return erro("Ainda não consegui confirmar. O Google está demorando, tente de novo em um minuto.");
+  if (r.erro === "convite") return erro("Este convite não está mais na lista. Peça um link novo para quem te convidou.");
+  if (!r.ok) return erro(navigator.onLine === false ? "Você está sem internet. Tente de novo quando ela voltar." : "Ainda não consegui confirmar. O Google está demorando, tente de novo em um minuto.");
   mostrar(r);
   $("pronto").focus({ preventScroll: true });
   if (quem.length) Arte.festa($("pronto"));
