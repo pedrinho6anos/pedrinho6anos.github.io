@@ -102,3 +102,5 @@ dialog[open] { animation: subir .22s cubic-bezier(.2, .8, .2, 1); }
   background: #fff; color: #000; font-weight: 800; padding: .9rem 1.3rem; border-radius: 1.1rem; margin: 0; border: 0; inset-block-end: auto;
 }
 .atraso { border: 2px solid var(--amarelo); border-radius: 1.1rem; padding: .8rem 1rem; font-weight: 700; line-height: 1.35; }
+.conta { font-weight: 700; line-height: 1.35; color: #b9c4d6; }
+#folha .quem-vai { width: 100%; }

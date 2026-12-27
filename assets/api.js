@@ -69,13 +69,14 @@
         d.pessoas.forEach(p => {
           const x = l.find(y => norm(y.nome) === norm(p.nome));
           if (x) { x.telefone = fone(p.telefone) || x.telefone; if ((p.junto || []).some(Boolean)) familia(x, p.junto); repetidos++; return; }
-          l.push({ id: id(), nome: p.nome, telefone: fone(p.telefone), status: "pendente", enviadoEm: "", respondeuEm: "" });
+          l.push({ id: id(), nome: p.nome, telefone: fone(p.telefone), menor6: p.menor6 ? "sim" : "", status: "pendente", enviadoEm: "", respondeuEm: "" });
           familia(l[l.length - 1], p.junto || []);
           novos++;
         });
         return fim({ novos, repetidos });
       }
       case "familia": familia(c, d.junto); break;
+      case "menor": c.menor6 = d.menor ? "sim" : ""; break;
       case "status": c[CAMPOS[d.quem || "eu"][1]] = d.status; c.respondeuEm = d.status === "pendente" ? "" : agora; break;
       case "enviado": c[{ lembrete: "lembradoEm", cobranca: "cobradoEm" }[d.tipo] || "enviadoEm"] = agora; break;
       case "editar": c.nome = d.nome; c.telefone = fone(d.telefone); break;
